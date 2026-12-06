@@ -700,6 +700,7 @@ function App() {
   const [showImport, setShowImport] = useState(false);
   const [statsTab, setStatsTab] = useState("title");
   const [actorSearch, setActorSearch] = useState("");
+  const [openTitle, setOpenTitle] = useState(null);
 
   useEffect(()=>{
     try { const s=localStorage.getItem(STORAGE_KEY); if(s) setShows(JSON.parse(s)); } catch(e){}
@@ -1007,16 +1008,41 @@ function App() {
                 <div style={{display:"grid",gap:"4px"}}>
                   {titleStats.map(([title,stat])=>{
                     const avg=stat.ratings.length>0?(stat.ratings.reduce((a,b)=>a+b,0)/stat.ratings.length).toFixed(1):null;
+                    const isOpen=openTitle===title;
+                    const list=isOpen?pastOnly.filter(s=>s.title===title).sort((a,b)=>b.date.localeCompare(a.date)||(b.time||"").localeCompare(a.time||"")):[];
                     return (
-                      <div key={title} style={{display:"flex",alignItems:"center",gap:"8px",padding:"7px 10px",
-                        background:"#161008",border:"1px solid #2a2010",minWidth:0,
+                      <div key={title}>
+                      <div onClick={()=>setOpenTitle(isOpen?null:title)} role="button" aria-expanded={isOpen}
+                        style={{display:"flex",alignItems:"center",gap:"8px",padding:"7px 10px",cursor:"pointer",
+                        background:isOpen?"#221808":"#161008",border:`1px solid ${isOpen?"#5a4520":"#2a2010"}`,minWidth:0,
                         borderLeft:`3px solid ${stat.count>=10?"#e8c55a":stat.count>=5?"#c0a045":"#6a5020"}`}}>
+                        <span style={{fontSize:"11px",color:"#906820",flexShrink:0,width:"10px"}}>{isOpen?"▾":"▸"}</span>
                         <span style={{fontSize:"14px",color:"#f0d870",fontWeight:"700",flex:1,
                           overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{title}</span>
                         {avg&&<span style={{fontSize:"11px",color:"#b08838",flexShrink:0}}>★{avg}</span>}
                         <span style={{fontSize:"16px",color:"#e8c55a",fontWeight:"700",flexShrink:0,minWidth:"3em",textAlign:"right"}}>
                           {stat.count}<span style={{fontSize:"10px",color:"#906820",marginLeft:"1px"}}>回</span>
                         </span>
+                      </div>
+                      {isOpen&&(
+                        <div style={{border:"1px solid #5a4520",borderTop:"none",background:"#110d05",padding:"2px 0 6px"}}>
+                          {list.map((s,i)=>{
+                            const venue=showVenue(s); const seat=formatSeat(s);
+                            return (
+                              <div key={s.id} onClick={()=>setModal(s)} title="タップで編集" style={{display:"flex",alignItems:"baseline",gap:"8px",
+                                padding:"6px 10px 6px 28px",borderBottom:i<list.length-1?"1px solid #1a1408":"none",cursor:"pointer",minWidth:0,flexWrap:"wrap"}}>
+                                <span style={{fontSize:"11px",color:"#6a5030",flexShrink:0,minWidth:"2.2em",textAlign:"right"}}>{list.length-i}</span>
+                                <span style={{fontSize:"14px",color:"#c8a850",flexShrink:0,fontWeight:"700",letterSpacing:"1px"}}>{s.date.replace(/-/g,"/")}</span>
+                                {s.time&&<span style={{fontSize:"12px",color:"#9a7840",flexShrink:0}}>{s.time}</span>}
+                                <span style={{fontSize:"11px",color:"#9a7840",flex:1,minWidth:0,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>
+                                  {[venue,seat].filter(Boolean).join("　")}
+                                </span>
+                                {s.rating>0&&<span style={{fontSize:"10px",color:"#c0a040",flexShrink:0}}>★{s.rating}</span>}
+                              </div>
+                            );
+                          })}
+                        </div>
+                      )}
                       </div>
                     );
                   })}
