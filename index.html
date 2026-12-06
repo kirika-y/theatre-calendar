@@ -358,7 +358,7 @@ function CastInput({ tags, onChange, allActors }) {
 }
 
 // ── ShowCard ──
-function ShowCard({ show, onEdit, onDelete, onActorClick, onDuplicate, cardMode=false, readonly=false }) {
+function ShowCard({ show, onEdit, onDelete, onActorClick, onDuplicate, onTitleClick, cardMode=false, readonly=false }) {
   const isPast = new Date(show.date) < new Date(new Date().toDateString());
   const isToday = new Date(show.date).toDateString() === new Date().toDateString();
   const venue = show.venueType==="shiki" ? show.venueShiki : show.venueOther;
@@ -377,17 +377,22 @@ function ShowCard({ show, onEdit, onDelete, onActorClick, onDuplicate, cardMode=
   if (!cardMode) {
     return (
       <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",
-        padding:"8px 10px",gap:"8px",borderBottom:"1px solid #1e1a10",
+        padding:"8px 10px",gap:"8px",borderBottom:"1px solid #1e1a10",minWidth:0,
         borderLeft:`3px solid ${et.color}`,background:isToday?`${et.color}11`:"transparent"}}>
-        <div style={{display:"flex",alignItems:"baseline",gap:"8px",minWidth:0,flex:1}}>
-          <span style={{fontSize:"9px",padding:"1px 5px",flexShrink:0,
-            background:et.bg,color:et.color,border:`1px solid ${et.border}`}}>{et.label}</span>
-          {isToday&&<span style={{background:et.color,color:"#0d0900",fontSize:"8px",padding:"1px 5px",fontWeight:"700",flexShrink:0}}>TODAY</span>}
-          <span style={{fontSize:"14px",fontWeight:"700",color:isPast?"#d4b870":et.textColor,
-            whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{show.title}</span>
-          <span style={{fontSize:"12px",color:"#c0a050",flexShrink:0,whiteSpace:"nowrap"}}>
-            {show.date}{show.time?` ${show.time}`:""}
-          </span>
+        <div onClick={()=>onTitleClick&&onTitleClick(show.title)}
+          style={{minWidth:0,flex:1,cursor:onTitleClick?"pointer":"default"}}>
+          <div style={{display:"flex",alignItems:"baseline",gap:"8px",minWidth:0}}>
+            <span style={{fontSize:"9px",padding:"1px 5px",flexShrink:0,
+              background:et.bg,color:et.color,border:`1px solid ${et.border}`}}>{et.label}</span>
+            {isToday&&<span style={{background:et.color,color:"#0d0900",fontSize:"8px",padding:"1px 5px",fontWeight:"700",flexShrink:0}}>TODAY</span>}
+            <span style={{fontSize:"14px",fontWeight:"700",color:isPast?"#d4b870":et.textColor,minWidth:0,
+              whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{show.title}</span>
+          </div>
+          <div style={{fontSize:"12px",color:"#c0a050",marginTop:"2px",minWidth:0,
+            whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>
+            {show.date.replace(/-/g,"/")}{show.time?` ${show.time}`:""}
+            {venue&&<span style={{color:"#9a7840"}}>{"　"}{venue}</span>}
+          </div>
         </div>
         {btns}
       </div>
@@ -412,7 +417,8 @@ function ShowCard({ show, onEdit, onDelete, onActorClick, onDuplicate, cardMode=
         <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",gap:"8px",marginBottom:"6px"}}>
           <div style={{minWidth:0,flex:1}}>
             {show.genre&&!["ミュージカル","コンサート"].includes(show.genre)&&<span style={{fontSize:"9px",letterSpacing:"2px",color:"#b08838"}}>{show.genre}</span>}
-            <h3 style={{margin:"2px 0 0",fontSize:"15px",fontWeight:"700",
+            <h3 onClick={()=>onTitleClick&&onTitleClick(show.title)} style={{margin:"2px 0 0",fontSize:"15px",fontWeight:"700",
+              cursor:onTitleClick?"pointer":"default",
               color:isPast?"#e8c870":"#f5e080",letterSpacing:"0.5px",lineHeight:1.3}}>{show.title}</h3>
           </div>
 
@@ -600,7 +606,7 @@ const RUN_STATUS = {
   ended:    { label:"終了",     color:"#7a6a50", border:"#3a2e1e" },
 };
 
-function RunCard({ run, today, onEdit, onAdd }) {
+function RunCard({ run, today, onEdit, onAdd, onTitleClick }) {
   const st = RUN_STATUS[run.status];
   const ended = run.status==="ended";
   const chip = (s, et, text) => (
@@ -623,7 +629,7 @@ function RunCard({ run, today, onEdit, onAdd }) {
     <div style={{padding:"12px 10px",borderBottom:"1px solid #2a2010",opacity:ended?0.6:1}}>
       <div style={{display:"flex",alignItems:"center",gap:"8px",flexWrap:"wrap"}}>
         <span style={{fontSize:"20px"}}>{getShowEmoji(run.title)}</span>
-        <span style={{fontSize:"16px",fontWeight:"700",color:"#f0dc90",letterSpacing:"1px"}}>{run.title}</span>
+        <span onClick={()=>onTitleClick&&onTitleClick(run.title)} style={{fontSize:"16px",fontWeight:"700",color:"#f0dc90",letterSpacing:"1px",cursor:"pointer"}}>{run.title}</span>
         <span style={{fontSize:"11px",color:st.color,border:`1px solid ${st.border}`,padding:"1px 8px",letterSpacing:"1px"}}>{st.label}</span>
         {headline&&<span style={{fontSize:"13px",color:"#e8c55a",fontWeight:"700",marginLeft:"auto"}}>{headline}</span>}
       </div>
@@ -656,7 +662,7 @@ function RunCard({ run, today, onEdit, onAdd }) {
   );
 }
 
-function RunsView({ shows, today, onEdit, onAdd }) {
+function RunsView({ shows, today, onEdit, onAdd, onTitleClick }) {
   const [showEnded, setShowEnded] = useState(false);
   const runs = buildRuns(shows, today);
   const far = "9999-12-31";
@@ -677,14 +683,94 @@ function RunsView({ shows, today, onEdit, onAdd }) {
         ? <div style={{textAlign:"center",padding:"40px 20px",color:"#3a2e1e",fontSize:"14px",letterSpacing:"2px"}}>
             <div style={{fontSize:"32px",marginBottom:"12px"}}>🗓️</div>上演中・上演予定の演目はありません
           </div>
-        : active.map(r=><RunCard key={r.title+r.venue} run={r} today={today} onEdit={onEdit} onAdd={onAdd}/>)}
+        : active.map(r=><RunCard key={r.title+r.venue} run={r} today={today} onEdit={onEdit} onAdd={onAdd} onTitleClick={onTitleClick}/>)}
       {ended.length>0&&(
         <div style={{marginTop:"16px"}}>
           <button onClick={()=>setShowEnded(v=>!v)} style={{background:"none",border:"none",color:"#906820",
             cursor:"pointer",fontSize:"13px",letterSpacing:"1px"}}>{showEnded?"▾":"▸"} 終了した演目（{ended.length}）</button>
-          {showEnded&&ended.map(r=><RunCard key={r.title+r.venue} run={r} today={today} onEdit={onEdit} onAdd={onAdd}/>)}
+          {showEnded&&ended.map(r=><RunCard key={r.title+r.venue} run={r} today={today} onEdit={onEdit} onAdd={onAdd} onTitleClick={onTitleClick}/>)}
         </div>
       )}
+    </div>
+  );
+}
+
+
+function PastRow({ s, num }) {
+  const venue=showVenue(s); const seat=formatSeat(s);
+  return (
+    <div style={{padding:"6px 10px 6px 12px",borderBottom:"1px solid #1a1408",minWidth:0}}>
+      <div style={{display:"flex",alignItems:"baseline",gap:"8px",minWidth:0}}>
+        {num!=null&&<span style={{fontSize:"11px",color:"#6a5030",flexShrink:0,minWidth:"2.2em",textAlign:"right"}}>{num}</span>}
+        <span style={{fontSize:"14px",color:"#c8a850",fontWeight:"700",letterSpacing:"1px"}}>{s.date.replace(/-/g,"/")}</span>
+        {s.time&&<span style={{fontSize:"12px",color:"#9a7840"}}>{s.time}</span>}
+        {s.rating>0&&<span style={{fontSize:"11px",color:"#c0a040",marginLeft:"auto",flexShrink:0}}>★{s.rating}</span>}
+      </div>
+      {(venue||seat)&&(
+        <div style={{fontSize:"11px",color:"#9a7840",margin:num!=null?"2px 0 0 calc(2.2em + 8px)":"2px 0 0",lineHeight:1.5,overflowWrap:"anywhere"}}>
+          {[venue,seat].filter(Boolean).join("　")}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// 演目詳細（表示専用）
+function TitleDetail({ title, shows, today, onClose }) {
+  const isShow = s=>(s.eventType||"show")==="show"&&s.title===title;
+  const byDate = (a,b)=>a.date.localeCompare(b.date)||(a.time||"").localeCompare(b.time||"");
+  const past = shows.filter(s=>isShow(s)&&parseYMD(s.date)<today).sort(byDate).reverse();
+  const upcoming = shows.filter(s=>isShow(s)&&parseYMD(s.date)>=today).sort(byDate);
+  const rated = past.filter(s=>s.rating>0);
+  const avg = rated.length ? (rated.reduce((a,s)=>a+s.rating,0)/rated.length).toFixed(1) : null;
+  const runs = buildRuns(shows, today).filter(r=>r.title===title);
+  const sec = {fontSize:"11px",letterSpacing:"2px",color:"#906820",margin:"18px 0 6px",paddingBottom:"4px",borderBottom:"1px solid #2a2010"};
+  const stat = (label,value)=>(
+    <div style={{flex:1,minWidth:0,textAlign:"center",padding:"6px 4px",background:"#110d05",border:"1px solid #2a2010"}}>
+      <div style={{fontSize:"10px",color:"#906820",letterSpacing:"1px"}}>{label}</div>
+      <div style={{fontSize:"15px",color:"#e8c55a",fontWeight:"700",whiteSpace:"nowrap"}}>{value}</div>
+    </div>
+  );
+  return (
+    <div style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.85)",display:"flex",
+      alignItems:"center",justifyContent:"center",zIndex:1000,padding:"16px"}}
+      onClick={e=>e.target===e.currentTarget&&onClose()}>
+      <div style={{background:"linear-gradient(160deg,#1a1408,#221808)",border:"1px solid #5a4520",
+        borderRadius:"4px",padding:"20px 16px",width:"100%",maxWidth:"520px",maxHeight:"88vh",overflowY:"auto",
+        boxShadow:"0 20px 60px rgba(0,0,0,0.8)",minWidth:0}}>
+        <div style={{display:"flex",alignItems:"flex-start",gap:"10px"}}>
+          <span style={{fontSize:"24px",lineHeight:1.2}}>{getShowEmoji(title)}</span>
+          <h2 style={{margin:0,flex:1,minWidth:0,fontSize:"19px",color:"#f0dc90",letterSpacing:"1px",lineHeight:1.3,overflowWrap:"anywhere"}}>{title}</h2>
+          <button onClick={onClose} style={{background:"none",border:"none",color:"#906820",fontSize:"18px",cursor:"pointer",flexShrink:0}}>✕</button>
+        </div>
+        <div style={{display:"flex",gap:"6px",marginTop:"14px"}}>
+          {stat("観劇",`${past.length}回`)}
+          {stat("平均",avg?`★${avg}`:"―")}
+          {stat("初観劇",past.length?past[past.length-1].date.slice(0,7).replace("-","/"):"―")}
+        </div>
+        {runs.length>0&&(<>
+          <div style={sec}>上演情報</div>
+          {runs.map(r=>{
+            const st=RUN_STATUS[r.status];
+            return (
+              <div key={r.venue} style={{fontSize:"12px",color:"#b08838",padding:"4px 0",lineHeight:1.7}}>
+                <span style={{color:st.color,border:`1px solid ${st.border}`,padding:"0 6px",fontSize:"11px",marginRight:"6px"}}>{st.label}</span>
+                {r.venue}<br/>
+                初日 {fmtYMD(r.opening?.date)} ─ 千秋楽 {fmtYMD(r.closing?.date)}
+                {r.nextSale&&<><br/><span style={{color:"#80d0f5"}}>次の発売日 {fmtYMD(r.nextSale.date)}{r.nextSale.time?" "+r.nextSale.time:""}</span></>}
+              </div>
+            );
+          })}
+        </>)}
+        {upcoming.length>0&&(<>
+          <div style={sec}>これからの観劇（{upcoming.length}）</div>
+          {upcoming.map(s=><PastRow key={s.id} s={s}/>)}
+        </>)}
+        <div style={sec}>観劇済み（{past.length}）</div>
+        {past.length===0
+          ? <div style={{fontSize:"12px",color:"#5a4520",padding:"8px 0"}}>まだ記録がありません</div>
+          : past.map((s,i)=><PastRow key={s.id} s={s} num={past.length-i}/>)}
+      </div>
     </div>
   );
 }
@@ -701,6 +787,7 @@ function App() {
   const [statsTab, setStatsTab] = useState("title");
   const [actorSearch, setActorSearch] = useState("");
   const [openTitle, setOpenTitle] = useState(null);
+  const [detailTitle, setDetailTitle] = useState(null);
 
   useEffect(()=>{
     try { const s=localStorage.getItem(STORAGE_KEY); if(s) setShows(JSON.parse(s)); } catch(e){}
@@ -790,9 +877,9 @@ function App() {
   const showList = (list) => (
     <div style={displayMode==="card"
       ?{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(240px,1fr))",gap:"10px"}
-      :{display:"grid",gap:"0"}}>
+      :{display:"grid",gridTemplateColumns:"minmax(0,1fr)",gap:"0"}}>
       {list.map(s=>(
-        <ShowCard key={s.id} show={s} onEdit={setModal} onDelete={handleDelete}
+        <ShowCard key={s.id} show={s} onEdit={setModal} onDelete={handleDelete} onTitleClick={setDetailTitle}
           onActorClick={selectActor} onDuplicate={handleDuplicate} cardMode={displayMode==="card"}/>
       ))}
     </div>
@@ -855,7 +942,7 @@ function App() {
         {view==="past"&&(filtered(past).length===0?empty("鑑賞済みの記録はありません","📖"):showList(filtered(past)))}
 
         {view==="runs"&&(
-          <RunsView shows={shows} today={today} onEdit={setModal}
+          <RunsView shows={shows} today={today} onEdit={setModal} onTitleClick={setDetailTitle}
             onAdd={r=>setModal({...emptyForm,id:null,title:r.title,eventType:"sale",
               venueType:r.venueType||"shiki",venueShiki:r.venueShiki||SHIKI_NAMES[0],venueOther:r.venueOther||""})}/>
         )}
@@ -926,7 +1013,7 @@ function App() {
                   ?{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(240px,1fr))",gap:"10px"}
                   :{display:"grid",gap:"0"}}>
                   {(actorData?.all||[]).map(s=>(
-                    <ShowCard key={s.id} show={s} onEdit={setModal} onDelete={handleDelete}
+                    <ShowCard key={s.id} show={s} onEdit={setModal} onDelete={handleDelete} onTitleClick={setDetailTitle}
                       onActorClick={selectActor} onDuplicate={handleDuplicate}
                       cardMode={displayMode==="card"} readonly={true}/>
                   ))}
@@ -1026,24 +1113,7 @@ function App() {
                       </div>
                       {isOpen&&(
                         <div style={{border:"1px solid #5a4520",borderTop:"none",background:"#110d05",padding:"2px 0 6px"}}>
-                          {list.map((s,i)=>{
-                            const venue=showVenue(s); const seat=formatSeat(s);
-                            return (
-                              <div key={s.id} style={{padding:"6px 10px 6px 12px",borderBottom:i<list.length-1?"1px solid #1a1408":"none",minWidth:0}}>
-                                <div style={{display:"flex",alignItems:"baseline",gap:"8px",minWidth:0}}>
-                                  <span style={{fontSize:"11px",color:"#6a5030",flexShrink:0,minWidth:"2.2em",textAlign:"right"}}>{list.length-i}</span>
-                                  <span style={{fontSize:"14px",color:"#c8a850",fontWeight:"700",letterSpacing:"1px"}}>{s.date.replace(/-/g,"/")}</span>
-                                  {s.time&&<span style={{fontSize:"12px",color:"#9a7840"}}>{s.time}</span>}
-                                  {s.rating>0&&<span style={{fontSize:"11px",color:"#c0a040",marginLeft:"auto",flexShrink:0}}>★{s.rating}</span>}
-                                </div>
-                                {(venue||seat)&&(
-                                  <div style={{fontSize:"11px",color:"#9a7840",margin:"2px 0 0 calc(2.2em + 8px)",lineHeight:1.5,overflowWrap:"anywhere"}}>
-                                    {[venue,seat].filter(Boolean).join("　")}
-                                  </div>
-                                )}
-                              </div>
-                            );
-                          })}
+                          {list.map((s,i)=><PastRow key={s.id} s={s} num={list.length-i}/>)}
                         </div>
                       )}
                       </div>
@@ -1066,12 +1136,12 @@ function App() {
                           {ys.map(s=>{
                             const venue=s.venueType==="shiki"?s.venueShiki:s.venueOther;
                             return (
-                              <div key={s.id} style={{display:"flex",alignItems:"baseline",gap:"8px",
-                                padding:"5px 8px",borderBottom:"1px solid #1a1408",minWidth:0}}>
+                              <div key={s.id} onClick={()=>setDetailTitle(s.title)} style={{display:"flex",alignItems:"baseline",gap:"8px",
+                                padding:"5px 8px",borderBottom:"1px solid #1a1408",minWidth:0,cursor:"pointer"}}>
                                 <span style={{fontSize:"14px",color:"#c8a850",flexShrink:0,fontWeight:"700",letterSpacing:"1px"}}>{s.date.slice(5).replace("-","–")}</span>
                                 <span style={{fontSize:"14px",color:"#f0dc90",fontWeight:"700",flex:1,
                                   whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{s.title}</span>
-                                {venue&&<span style={{fontSize:"11px",color:"#9a7840",flexShrink:0,whiteSpace:"nowrap"}}>{venue}</span>}
+                                {venue&&<span style={{fontSize:"11px",color:"#9a7840",flexShrink:1,minWidth:0,maxWidth:"40%",whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{venue}</span>}
                                 {s.rating>0&&<span style={{fontSize:"10px",color:"#c0a040",flexShrink:0}}>★{s.rating}</span>}
                               </div>
                             );
@@ -1127,6 +1197,8 @@ function App() {
           </div>
         </div>
       )}
+
+      {detailTitle&&<TitleDetail title={detailTitle} shows={shows} today={today} onClose={()=>setDetailTitle(null)}/>}
 
       {modal&&<Modal show={modal==="new"?null:modal} onClose={()=>setModal(null)} onSave={handleSave}
         allActors={collectActors(shows)}
