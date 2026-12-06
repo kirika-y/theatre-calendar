@@ -696,15 +696,17 @@ function RunsView({ shows, today, onEdit, onAdd, onTitleClick }) {
 }
 
 
-function PastRow({ s, num }) {
+function PastRow({ s, num, onClick }) {
   const venue=showVenue(s); const seat=formatSeat(s);
   return (
-    <div style={{padding:"6px 10px 6px 12px",borderBottom:"1px solid #1a1408",minWidth:0}}>
+    <div onClick={onClick?()=>onClick(s):undefined} role={onClick?"button":undefined}
+      style={{padding:"6px 10px 6px 12px",borderBottom:"1px solid #1a1408",minWidth:0,cursor:onClick?"pointer":"default"}}>
       <div style={{display:"flex",alignItems:"baseline",gap:"8px",minWidth:0}}>
         {num!=null&&<span style={{fontSize:"11px",color:"#6a5030",flexShrink:0,minWidth:"2.2em",textAlign:"right"}}>{num}</span>}
         <span style={{fontSize:"14px",color:"#c8a850",fontWeight:"700",letterSpacing:"1px"}}>{s.date.replace(/-/g,"/")}</span>
         {s.time&&<span style={{fontSize:"12px",color:"#9a7840"}}>{s.time}</span>}
         {s.rating>0&&<span style={{fontSize:"11px",color:"#c0a040",marginLeft:"auto",flexShrink:0}}>★{s.rating}</span>}
+        {onClick&&<span style={{fontSize:"12px",color:"#906820",flexShrink:0,marginLeft:s.rating>0?0:"auto"}}>›</span>}
       </div>
       {(venue||seat)&&(
         <div style={{fontSize:"11px",color:"#9a7840",margin:num!=null?"2px 0 0 calc(2.2em + 8px)":"2px 0 0",lineHeight:1.5,overflowWrap:"anywhere"}}>
@@ -715,8 +717,53 @@ function PastRow({ s, num }) {
   );
 }
 
+// 1回分の観劇の詳細（表示専用）
+function ShowDetail({ show, onClose }) {
+  const venue=showVenue(show); const seat=formatSeat(show);
+  const et=EVENT_TYPES[show.eventType||"show"];
+  const row=(label,body)=>(
+    <div style={{display:"flex",gap:"12px",padding:"8px 0",borderBottom:"1px solid #2a2010",minWidth:0}}>
+      <div style={{fontSize:"11px",letterSpacing:"2px",color:"#906820",flexShrink:0,width:"4em",paddingTop:"2px"}}>{label}</div>
+      <div style={{flex:1,minWidth:0,fontSize:"14px",color:"#e8d090",overflowWrap:"anywhere",lineHeight:1.6}}>{body}</div>
+    </div>
+  );
+  const cast=show.castTags||[];
+  return (
+    <div style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.85)",display:"flex",
+      alignItems:"center",justifyContent:"center",zIndex:1100,padding:"16px"}}
+      onClick={e=>e.target===e.currentTarget&&onClose()}>
+      <div style={{background:"linear-gradient(160deg,#1a1408,#221808)",border:`1px solid ${et.border}`,
+        borderLeft:`3px solid ${et.color}`,borderRadius:"4px",padding:"20px 16px",width:"100%",maxWidth:"480px",
+        maxHeight:"88vh",overflowY:"auto",boxShadow:"0 20px 60px rgba(0,0,0,0.8)",minWidth:0}}>
+        <div style={{display:"flex",alignItems:"flex-start",gap:"10px"}}>
+          <span style={{fontSize:"22px",lineHeight:1.2}}>{getShowEmoji(show.title)}</span>
+          <div style={{flex:1,minWidth:0}}>
+            <h2 style={{margin:0,fontSize:"18px",color:"#f0dc90",letterSpacing:"1px",lineHeight:1.3,overflowWrap:"anywhere"}}>{show.title}</h2>
+            <div style={{fontSize:"14px",color:"#c8a850",fontWeight:"700",marginTop:"4px",letterSpacing:"1px"}}>
+              {show.date.replace(/-/g,"/")}{show.time&&<span style={{fontWeight:"400",color:"#9a7840",marginLeft:"8px"}}>{show.time}</span>}
+            </div>
+          </div>
+          <button onClick={onClose} aria-label="閉じる" style={{background:"none",border:"none",color:"#906820",fontSize:"18px",cursor:"pointer",flexShrink:0}}>✕</button>
+        </div>
+        <div style={{marginTop:"12px"}}>
+          {row("評価", show.rating>0?<StarRating value={show.rating} readonly/>:<span style={{color:"#5a4520"}}>未評価</span>)}
+          {row("劇場", venue||<span style={{color:"#5a4520"}}>―</span>)}
+          {row("座席", seat||<span style={{color:"#5a4520"}}>―</span>)}
+          {row("出演者", cast.length
+            ? <div style={{display:"flex",flexWrap:"wrap",gap:"6px"}}>{cast.map(n=>(
+                <span key={n} style={{fontSize:"13px",color:"#e8c55a",border:"1px solid #5a4520",padding:"1px 8px"}}>{n}</span>))}</div>
+            : <span style={{color:"#5a4520"}}>―</span>)}
+          {row("感想", show.memo
+            ? <div style={{whiteSpace:"pre-wrap",fontStyle:"italic",color:"#d8c080"}}>{show.memo}</div>
+            : <span style={{color:"#5a4520"}}>―</span>)}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 // 演目詳細（表示専用）
-function TitleDetail({ title, shows, today, onClose }) {
+function TitleDetail({ title, shows, today, onClose, onShowClick }) {
   const isShow = s=>(s.eventType||"show")==="show"&&s.title===title;
   const byDate = (a,b)=>a.date.localeCompare(b.date)||(a.time||"").localeCompare(b.time||"");
   const past = shows.filter(s=>isShow(s)&&parseYMD(s.date)<today).sort(byDate).reverse();
@@ -764,12 +811,12 @@ function TitleDetail({ title, shows, today, onClose }) {
         </>)}
         {upcoming.length>0&&(<>
           <div style={sec}>これからの観劇（{upcoming.length}）</div>
-          {upcoming.map(s=><PastRow key={s.id} s={s}/>)}
+          {upcoming.map(s=><PastRow key={s.id} s={s} onClick={onShowClick}/>)}
         </>)}
         <div style={sec}>観劇済み（{past.length}）</div>
         {past.length===0
           ? <div style={{fontSize:"12px",color:"#5a4520",padding:"8px 0"}}>まだ記録がありません</div>
-          : past.map((s,i)=><PastRow key={s.id} s={s} num={past.length-i}/>)}
+          : past.map((s,i)=><PastRow key={s.id} s={s} num={past.length-i} onClick={onShowClick}/>)}
       </div>
     </div>
   );
@@ -788,6 +835,7 @@ function App() {
   const [actorSearch, setActorSearch] = useState("");
   const [openTitle, setOpenTitle] = useState(null);
   const [detailTitle, setDetailTitle] = useState(null);
+  const [detailShow, setDetailShow] = useState(null);
 
   useEffect(()=>{
     try { const s=localStorage.getItem(STORAGE_KEY); if(s) setShows(JSON.parse(s)); } catch(e){}
@@ -1113,7 +1161,7 @@ function App() {
                       </div>
                       {isOpen&&(
                         <div style={{border:"1px solid #5a4520",borderTop:"none",background:"#110d05",padding:"2px 0 6px"}}>
-                          {list.map((s,i)=><PastRow key={s.id} s={s} num={list.length-i}/>)}
+                          {list.map((s,i)=><PastRow key={s.id} s={s} num={list.length-i} onClick={setDetailShow}/>)}
                         </div>
                       )}
                       </div>
@@ -1198,7 +1246,8 @@ function App() {
         </div>
       )}
 
-      {detailTitle&&<TitleDetail title={detailTitle} shows={shows} today={today} onClose={()=>setDetailTitle(null)}/>}
+      {detailTitle&&<TitleDetail title={detailTitle} shows={shows} today={today} onClose={()=>setDetailTitle(null)} onShowClick={setDetailShow}/>}
+      {detailShow&&<ShowDetail show={detailShow} onClose={()=>setDetailShow(null)}/>}
 
       {modal&&<Modal show={modal==="new"?null:modal} onClose={()=>setModal(null)} onSave={handleSave}
         allActors={collectActors(shows)}
