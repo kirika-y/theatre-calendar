@@ -306,7 +306,7 @@ function parseCastText(text) {
   const lines = normalizeCastText(text).split("\n").map(l=>l.trim());
   for (const line of lines) {
     if (!line) continue;
-    if (/^[─━\-ー＿_=＝・]{3,}$/.test(line)) { role=""; ensemble=false; continue; }
+    if (/^[─━\-ー＿_=＝・～]{3,}$/.test(line)) { role=""; ensemble=false; continue; }
     if (/キャスト|更新|※/.test(line) && !/【/.test(line)) continue;
     const h = [...line.matchAll(/【([^】]+)】/g)].map(m=>m[1]);
     if (h.length) {
@@ -317,9 +317,12 @@ function parseCastText(text) {
     let toks = castTokens(line.replace(/【[^】]+】/g," ").trim());
     if (!toks.length) continue;
     // 1語だけの行：役名（注記なし）
-    if (toks.length===1 && !toks[0].note && !ensemble) { role=toks[0].word; continue; }
+    // 1語だけの行：役名（アンサンブルの後でも、ここから役の欄に戻る）
+    if (toks.length===1 && !toks[0].note) { role=toks[0].word; ensemble=false; heads=[]; continue; }
     // 奇数語なら先頭は役名（例：エルサ 中原 詩乃）
-    if (!ensemble && toks.length%2===1 && !toks[0].note) { role=toks[0].word; heads=[]; toks=toks.slice(1); }
+    // 奇数語なら先頭は役名（例：ヤングエルサ 〇〇 〇〇）。区切り線はコピーで消えるので、
+    // アンサンブルの後にこの形の行が来たら役の欄に戻る
+    if (toks.length%2===1 && !toks[0].note) { role=toks[0].word; ensemble=false; heads=[]; toks=toks.slice(1); }
     // 2列のアンサンブル表は、行の中の k 人目を k 列目の見出しに割り当てる
     let k=0;
     const roleFor = ()=> ensemble&&heads.length>1 ? heads[Math.min(k,heads.length-1)] : role;
