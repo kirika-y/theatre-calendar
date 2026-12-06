@@ -389,12 +389,29 @@ function castLabel(show, name) {
   return r ? `${r} ${name}` : name;
 }
 // 既存の役者名の書き方（スペースの有無）に合わせる
-function matchActorName(name, allActors) {
-  const plain=name.replace(/[ 　]/g,"");
-  const hit=allActors.find(a=>a.replace(/[ 　]/g,"")===plain);
-  if (hit) return hit;
-  const useSpace = allActors.length===0 || allActors.some(a=>/[ 　]/.test(a));
-  return useSpace ? name : plain;
+// 役者名は姓と名の間のスペースなしで統一する
+function plainActorName(name) { return (name||"").replace(/[ 　]/g,""); }
+function matchActorName(name) { return plainActorName(name); }
+// 保存済みの記録の役者名をスペースなしにそろえる（同じ人の重複もまとめる）
+function normalizeShowsActors(arr) {
+  let changed=false; const renamed={};
+  const out = arr.map(s=>{
+    const tags=s.castTags||[], roles=s.castRoles||{};
+    if (!tags.some(n=>/[ 　]/.test(n)) && !Object.keys(roles).some(n=>/[ 　]/.test(n))) return s;
+    changed=true;
+    const newTags=[]; tags.forEach(n=>{ const p=plainActorName(n); if(p!==n) renamed[n]=p; if(p&&!newTags.includes(p)) newTags.push(p); });
+    const newRoles={}; Object.entries(roles).forEach(([n,r])=>{ const p=plainActorName(n); if(!newRoles[p]) newRoles[p]=r; });
+    return {...s, castTags:newTags, castRoles:newRoles};
+  });
+  // 役者の写真も新しい名前に引き継ぐ
+  Object.entries(renamed).forEach(([from,to])=>{
+    try {
+      const ph=localStorage.getItem(`actor-photo-${from}`);
+      if (ph && !localStorage.getItem(`actor-photo-${to}`)) localStorage.setItem(`actor-photo-${to}`, ph);
+      if (ph) localStorage.removeItem(`actor-photo-${from}`);
+    } catch(e){}
+  });
+  return {arr:out, changed};
 }
 function showSlot(time) { return time ? (time<"16:00"?"昼":"夜") : null; }
 
@@ -435,7 +452,7 @@ function CastImport({ form, allActors, onAdd, onClose }) {
                   return (
                     <label key={i} style={{display:"flex",alignItems:"baseline",gap:"6px",cursor:"pointer",minWidth:0}}>
                       <input type="checkbox" checked={on} onChange={()=>setChecked(c=>({...c,[keyOf(e,i)]:!on}))}/>
-                      <span style={{fontSize:"13px",color:on?"#e8c55a":"#5a4520"}}>{e.name}</span>
+                      <span style={{fontSize:"13px",color:on?"#e8c55a":"#5a4520"}}>{plainActorName(e.name)}</span>
                       {e.note&&<span style={{fontSize:"10px",color:on?"#9a7840":"#4a3820",overflowWrap:"anywhere"}}>（{e.note}）</span>}
                     </label>
                   );
@@ -447,7 +464,7 @@ function CastImport({ form, allActors, onAdd, onClose }) {
       )}
       <div style={{display:"flex",gap:"8px",justifyContent:"flex-end",marginTop:"8px"}}>
         <button onClick={onClose} style={btn}>閉じる</button>
-        <button disabled={picked.length===0} onClick={()=>onAdd(picked.map(e=>({name:matchActorName(e.name,allActors),role:e.role})))}
+        <button disabled={picked.length===0} onClick={()=>onAdd(picked.map(e=>({name:matchActorName(e.name),role:e.role})))}
           style={{...btn,border:"none",fontWeight:"700",
             background:picked.length?"linear-gradient(135deg,#8a6520,#c9a84c)":"#2a2010",
             color:picked.length?"#1a1008":"#5a4520",cursor:picked.length?"pointer":"default"}}>
@@ -533,6 +550,7 @@ function CastInput({ tags, onChange, allActors, roles={}, onRolesChange, roleSug
     let n=raw.trim(), r="";
     const m = n.match(/^(.+?)[：:](.+)$/);   // 「役名：名前」の形でも追加できる
     if (m && onRolesChange) { r=m[1].trim(); n=m[2].trim(); }
+    n = plainActorName(n);
     if (n && !tags.includes(n)) onChange([...tags,n]);
     if (n && r) setRole(n, r);
     setInput(""); setOpen(false);
@@ -602,7 +620,7 @@ function CastInput({ tags, onChange, allActors, roles={}, onRolesChange, roleSug
 }
 
 // ── ShowCard ──
-function ShowCard({ show, onEdit, onDelete, onActorClick, onDuplicate, onTitleClick, onShowClick, cardMode=false, readonly=false }) {
+function ShowCard({ show, onEdit, onDelete, onActorClick, onDuplicate, onTitleClick, onShowClick, focusActor=null, cardMode=false, readonly=false }) {
   const openDetail = onShowClick ? ()=>onShowClick(show) : onTitleClick ? ()=>onTitleClick(show.title) : null;
   const isPast = new Date(show.date) < new Date(new Date().toDateString());
   const isToday = new Date(show.date).toDateString() === new Date().toDateString();
@@ -635,6 +653,7 @@ function ShowCard({ show, onEdit, onDelete, onActorClick, onDuplicate, onTitleCl
           </div>
           <div style={{fontSize:"12px",color:"#c0a050",marginTop:"2px",minWidth:0,
             whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>
+            {focusActor&&(show.castRoles||{})[focusActor]&&<span style={{color:"#e8c55a",fontWeight:"700",marginRight:"8px"}}>{show.castRoles[focusActor]}</span>}
             {show.date.replace(/-/g,"/")}{show.time?` ${show.time}`:""}
             {venue&&<span style={{color:"#9a7840"}}>{"　"}{venue}</span>}
           </div>
@@ -673,7 +692,12 @@ function ShowCard({ show, onEdit, onDelete, onActorClick, onDuplicate, onTitleCl
           {venue&&<span style={{fontSize:"12px",color:"#c8a848",fontWeight:"600"}}>· {venue}</span>}
           {seat&&<span style={{fontSize:"10px",color:"#e8c55a",fontFamily:"monospace",
             background:"#140f04",padding:"0 5px",border:"1px solid #2a2010"}}>{seat}</span>}
-          {(show.castTags||[]).map(name=>(
+          {focusActor ? (
+            <span style={{fontSize:"13px",color:"#e8c55a",fontWeight:"700"}}>
+              <span style={{fontSize:"10px",color:"#906820",fontWeight:"400",marginRight:"4px"}}>役</span>
+              {(show.castRoles||{})[focusActor]||<span style={{color:"#5a4520",fontWeight:"400"}}>未登録</span>}
+            </span>
+          ) : (show.castTags||[]).map(name=>(
             <span key={name} onClick={e=>{e.stopPropagation();onActorClick&&onActorClick(name);}}
               style={{fontSize:"12px",color:"#d0aa50",fontStyle:"italic",fontWeight:"600",
                 cursor:onActorClick?"pointer":"default"}}>{name}</span>
@@ -1120,7 +1144,14 @@ function App() {
   },[overlayOpen]);
 
   useEffect(()=>{
-    try { const s=localStorage.getItem(STORAGE_KEY); if(s) setShows(JSON.parse(s)); } catch(e){}
+    try {
+      const s=localStorage.getItem(STORAGE_KEY);
+      if(s){
+        const {arr,changed}=normalizeShowsActors(JSON.parse(s));
+        setShows(arr);
+        if(changed) localStorage.setItem(STORAGE_KEY, JSON.stringify(arr));
+      }
+    } catch(e){}
   },[]);
 
 
@@ -1144,7 +1175,7 @@ function App() {
         const data = JSON.parse(ev.target.result);
         if (!Array.isArray(data)) throw new Error();
         if (window.confirm(`${data.length}件の記録を復元します。現在のデータは上書きされます。よろしいですか？`)) {
-          persist(data);
+          persist(normalizeShowsActors(data).arr);
           alert("復元しました！");
         }
       } catch {
@@ -1343,7 +1374,7 @@ function App() {
                   ?{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(240px,1fr))",gap:"10px"}
                   :{display:"grid",gap:"0"}}>
                   {(actorData?.all||[]).map(s=>(
-                    <ShowCard key={s.id} show={s} onEdit={setModal} onDelete={handleDelete} onShowClick={setDetailShow}
+                    <ShowCard key={s.id} show={s} onEdit={setModal} onDelete={handleDelete} onShowClick={setDetailShow} focusActor={selectedActor}
                       onActorClick={selectActor} onDuplicate={handleDuplicate}
                       cardMode={displayMode==="card"} readonly={true}/>
                   ))}
