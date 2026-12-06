@@ -78,6 +78,21 @@ function getShowEmoji(title) {
 // 題名の先頭に入っている絵文字（例：🤖ロボット・イン・ザ・ガーデン）
 const LEADING_EMOJI = /^((?:\p{Regional_Indicator}{2}|\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic}|[\u{1F3FB}-\u{1F3FF}])*)+)\s*/u;
 // 題名の先頭の絵文字を取り除き、その演目のアイコンとして保存する
+// 劇場名の別表記を、選択肢と同じ正式な表記にそろえる
+const VENUE_ALIASES = { "名古屋MTG四季劇場":"MTG名古屋四季劇場" };
+function normalizeVenues(arr) {
+  let changed=false;
+  const fix = v => VENUE_ALIASES[(v||"").trim()] || v;
+  const out = arr.map(s=>{
+    const vs=fix(s.venueShiki), vo=fix(s.venueOther);
+    if (vs===s.venueShiki && vo===s.venueOther) return s;
+    changed=true;
+    // 「その他」に正式な四季劇場名が入っていたら四季劇場として扱う
+    if (s.venueType==="other" && SHIKI_NAMES.includes(vo)) return {...s, venueType:"shiki", venueShiki:vo, venueOther:""};
+    return {...s, venueShiki:vs, venueOther:vo};
+  });
+  return {arr:out, changed};
+}
 function moveTitleEmojiToIcons(arr) {
   let changed=false; const icons={...TITLE_ICONS};
   const out = arr.map(s=>{
@@ -105,15 +120,15 @@ const IMPORT_DATA = [
   {"id":1700000000009,"title":"美女と野獣","date":"2025-12-31","time":"13:00","venueType":"shiki","venueShiki":"電通四季劇場〔海〕","venueOther":"","genre":"ミュージカル","seatFloor":"","seatRow":"","seatBlock":"","seatNum":"","castTags":[],"memo":"","rating":0,"eventType":"show"},
   {"id":1700000000010,"title":"恋におちたシェイクスピア","date":"2025-12-27","time":"18:00","venueType":"shiki","venueShiki":"四季劇場〔春〕","venueOther":"","genre":"ミュージカル","seatFloor":"","seatRow":"","seatBlock":"","seatNum":"","castTags":[],"memo":"","rating":0,"eventType":"show"},
   {"id":1700000000011,"title":"ゴースト＆レディ","date":"2025-12-21","time":"13:00","venueType":"shiki","venueShiki":"大阪四季劇場","venueOther":"","genre":"ミュージカル","seatFloor":"","seatRow":"","seatBlock":"","seatNum":"","castTags":[],"memo":"","rating":0,"eventType":"show"},
-  {"id":1700000000012,"title":"マンマ・ミーア！","date":"2025-12-20","time":"18:00","venueType":"shiki","venueShiki":"名古屋MTG四季劇場","venueOther":"","genre":"ミュージカル","seatFloor":"","seatRow":"","seatBlock":"","seatNum":"","castTags":[],"memo":"","rating":0,"eventType":"show"},
-  {"id":1700000000013,"title":"マンマ・ミーア！","date":"2025-12-20","time":"13:00","venueType":"shiki","venueShiki":"名古屋MTG四季劇場","venueOther":"","genre":"ミュージカル","seatFloor":"","seatRow":"","seatBlock":"","seatNum":"","castTags":[],"memo":"","rating":0,"eventType":"show"},
+  {"id":1700000000012,"title":"マンマ・ミーア！","date":"2025-12-20","time":"18:00","venueType":"shiki","venueShiki":"MTG名古屋四季劇場","venueOther":"","genre":"ミュージカル","seatFloor":"","seatRow":"","seatBlock":"","seatNum":"","castTags":[],"memo":"","rating":0,"eventType":"show"},
+  {"id":1700000000013,"title":"マンマ・ミーア！","date":"2025-12-20","time":"13:00","venueType":"shiki","venueShiki":"MTG名古屋四季劇場","venueOther":"","genre":"ミュージカル","seatFloor":"","seatRow":"","seatBlock":"","seatNum":"","castTags":[],"memo":"","rating":0,"eventType":"show"},
   {"id":1700000000014,"title":"オペラ座の怪人","date":"2025-12-07","time":"13:00","venueType":"other","venueShiki":"四季劇場〔春〕","venueOther":"キャナルシティ劇場","genre":"ミュージカル","seatFloor":"","seatRow":"","seatBlock":"","seatNum":"","castTags":[],"memo":"","rating":0,"eventType":"show"},
   {"id":1700000000015,"title":"アナと雪の女王","date":"2025-11-29","time":"18:00","venueType":"shiki","venueShiki":"四季劇場〔春〕","venueOther":"","genre":"ミュージカル","seatFloor":"","seatRow":"","seatBlock":"","seatNum":"","castTags":[],"memo":"","rating":0,"eventType":"show"},
   {"id":1700000000016,"title":"美女と野獣","date":"2025-11-08","time":"13:00","venueType":"shiki","venueShiki":"電通四季劇場〔海〕","venueOther":"","genre":"ミュージカル","seatFloor":"","seatRow":"","seatBlock":"","seatNum":"","castTags":[],"memo":"","rating":0,"eventType":"show"},
   {"id":1700000000017,"title":"カモメに飛ぶことを教えた猫","date":"2025-11-03","time":"18:00","venueType":"other","venueShiki":"四季劇場〔春〕","venueOther":"KAAT神奈川芸術劇場","genre":"ミュージカル","seatFloor":"","seatRow":"","seatBlock":"","seatNum":"","castTags":[],"memo":"","rating":0,"eventType":"show"},
   {"id":1700000000018,"title":"アナと雪の女王","date":"2025-11-03","time":"13:00","venueType":"shiki","venueShiki":"四季劇場〔春〕","venueOther":"","genre":"ミュージカル","seatFloor":"","seatRow":"","seatBlock":"","seatNum":"","castTags":[],"memo":"","rating":0,"eventType":"show"},
-  {"id":1700000000019,"title":"マンマ・ミーア！","date":"2025-11-01","time":"18:00","venueType":"shiki","venueShiki":"名古屋MTG四季劇場","venueOther":"","genre":"ミュージカル","seatFloor":"","seatRow":"","seatBlock":"","seatNum":"","castTags":[],"memo":"","rating":0,"eventType":"show"},
-  {"id":1700000000020,"title":"マンマ・ミーア！","date":"2025-11-01","time":"13:00","venueType":"shiki","venueShiki":"名古屋MTG四季劇場","venueOther":"","genre":"ミュージカル","seatFloor":"","seatRow":"","seatBlock":"","seatNum":"","castTags":[],"memo":"","rating":0,"eventType":"show"},
+  {"id":1700000000019,"title":"マンマ・ミーア！","date":"2025-11-01","time":"18:00","venueType":"shiki","venueShiki":"MTG名古屋四季劇場","venueOther":"","genre":"ミュージカル","seatFloor":"","seatRow":"","seatBlock":"","seatNum":"","castTags":[],"memo":"","rating":0,"eventType":"show"},
+  {"id":1700000000020,"title":"マンマ・ミーア！","date":"2025-11-01","time":"13:00","venueType":"shiki","venueShiki":"MTG名古屋四季劇場","venueOther":"","genre":"ミュージカル","seatFloor":"","seatRow":"","seatBlock":"","seatNum":"","castTags":[],"memo":"","rating":0,"eventType":"show"},
   {"id":1700000000021,"title":"アナと雪の女王","date":"2025-10-26","time":"13:00","venueType":"shiki","venueShiki":"四季劇場〔春〕","venueOther":"","genre":"ミュージカル","seatFloor":"","seatRow":"","seatBlock":"","seatNum":"","castTags":[],"memo":"","rating":0,"eventType":"show"},
   {"id":1700000000022,"title":"オペラ座の怪人","date":"2025-10-25","time":"13:00","venueType":"other","venueShiki":"四季劇場〔春〕","venueOther":"キャナルシティ劇場","genre":"ミュージカル","seatFloor":"","seatRow":"","seatBlock":"","seatNum":"","castTags":[],"memo":"","rating":0,"eventType":"show"},
   {"id":1700000000023,"title":"オペラ座の怪人","date":"2025-10-24","time":"13:00","venueType":"other","venueShiki":"四季劇場〔春〕","venueOther":"キャナルシティ劇場","genre":"ミュージカル","seatFloor":"","seatRow":"","seatBlock":"","seatNum":"","castTags":[],"memo":"","rating":0,"eventType":"show"},
@@ -128,25 +143,25 @@ const IMPORT_DATA = [
   {"id":1700000000032,"title":"アナと雪の女王","date":"2025-09-12","time":"13:00","venueType":"shiki","venueShiki":"四季劇場〔春〕","venueOther":"","genre":"ミュージカル","seatFloor":"","seatRow":"","seatBlock":"","seatNum":"","castTags":[],"memo":"","rating":0,"eventType":"show"},
   {"id":1700000000033,"title":"ライオンキング","date":"2025-08-23","time":"18:00","venueType":"shiki","venueShiki":"四季劇場〔春〕","venueOther":"","genre":"ミュージカル","seatFloor":"","seatRow":"","seatBlock":"","seatNum":"","castTags":[],"memo":"","rating":0,"eventType":"show"},
   {"id":1700000000034,"title":"アナと雪の女王","date":"2025-08-22","time":"13:00","venueType":"shiki","venueShiki":"四季劇場〔春〕","venueOther":"","genre":"ミュージカル","seatFloor":"","seatRow":"","seatBlock":"","seatNum":"","castTags":[],"memo":"","rating":0,"eventType":"show"},
-  {"id":1700000000035,"title":"ゴースト＆レディ","date":"2025-08-17","time":"13:00","venueType":"shiki","venueShiki":"名古屋MTG四季劇場","venueOther":"","genre":"ミュージカル","seatFloor":"","seatRow":"","seatBlock":"","seatNum":"","castTags":[],"memo":"","rating":0,"eventType":"show"},
-  {"id":1700000000036,"title":"ゴースト＆レディ","date":"2025-08-16","time":"18:00","venueType":"shiki","venueShiki":"名古屋MTG四季劇場","venueOther":"","genre":"ミュージカル","seatFloor":"","seatRow":"","seatBlock":"","seatNum":"","castTags":[],"memo":"","rating":0,"eventType":"show"},
-  {"id":1700000000037,"title":"ゴースト＆レディ","date":"2025-08-16","time":"13:00","venueType":"shiki","venueShiki":"名古屋MTG四季劇場","venueOther":"","genre":"ミュージカル","seatFloor":"","seatRow":"","seatBlock":"","seatNum":"","castTags":[],"memo":"","rating":0,"eventType":"show"},
+  {"id":1700000000035,"title":"ゴースト＆レディ","date":"2025-08-17","time":"13:00","venueType":"shiki","venueShiki":"MTG名古屋四季劇場","venueOther":"","genre":"ミュージカル","seatFloor":"","seatRow":"","seatBlock":"","seatNum":"","castTags":[],"memo":"","rating":0,"eventType":"show"},
+  {"id":1700000000036,"title":"ゴースト＆レディ","date":"2025-08-16","time":"18:00","venueType":"shiki","venueShiki":"MTG名古屋四季劇場","venueOther":"","genre":"ミュージカル","seatFloor":"","seatRow":"","seatBlock":"","seatNum":"","castTags":[],"memo":"","rating":0,"eventType":"show"},
+  {"id":1700000000037,"title":"ゴースト＆レディ","date":"2025-08-16","time":"13:00","venueType":"shiki","venueShiki":"MTG名古屋四季劇場","venueOther":"","genre":"ミュージカル","seatFloor":"","seatRow":"","seatBlock":"","seatNum":"","castTags":[],"memo":"","rating":0,"eventType":"show"},
   {"id":1700000000038,"title":"カモメに飛ぶことを教えた猫","date":"2025-08-09","time":"18:00","venueType":"shiki","venueShiki":"四季劇場〔春〕","venueOther":"","genre":"ミュージカル","seatFloor":"","seatRow":"","seatBlock":"","seatNum":"","castTags":[],"memo":"","rating":0,"eventType":"show"},
-  {"id":1700000000039,"title":"ゴースト＆レディ","date":"2025-08-06","time":"13:00","venueType":"shiki","venueShiki":"名古屋MTG四季劇場","venueOther":"","genre":"ミュージカル","seatFloor":"","seatRow":"","seatBlock":"","seatNum":"","castTags":[],"memo":"","rating":0,"eventType":"show"},
+  {"id":1700000000039,"title":"ゴースト＆レディ","date":"2025-08-06","time":"13:00","venueType":"shiki","venueShiki":"MTG名古屋四季劇場","venueOther":"","genre":"ミュージカル","seatFloor":"","seatRow":"","seatBlock":"","seatNum":"","castTags":[],"memo":"","rating":0,"eventType":"show"},
   {"id":1700000000040,"title":"アナと雪の女王","date":"2025-07-21","time":"13:00","venueType":"shiki","venueShiki":"四季劇場〔春〕","venueOther":"","genre":"ミュージカル","seatFloor":"","seatRow":"","seatBlock":"","seatNum":"","castTags":[],"memo":"","rating":0,"eventType":"show"},
   {"id":1700000000041,"title":"美女と野獣","date":"2025-07-19","time":"18:00","venueType":"shiki","venueShiki":"電通四季劇場〔海〕","venueOther":"","genre":"ミュージカル","seatFloor":"","seatRow":"","seatBlock":"","seatNum":"","castTags":[],"memo":"","rating":0,"eventType":"show"},
-  {"id":1700000000042,"title":"ゴースト＆レディ","date":"2025-07-12","time":"13:00","venueType":"shiki","venueShiki":"名古屋MTG四季劇場","venueOther":"","genre":"ミュージカル","seatFloor":"","seatRow":"","seatBlock":"","seatNum":"","castTags":[],"memo":"","rating":0,"eventType":"show"},
+  {"id":1700000000042,"title":"ゴースト＆レディ","date":"2025-07-12","time":"13:00","venueType":"shiki","venueShiki":"MTG名古屋四季劇場","venueOther":"","genre":"ミュージカル","seatFloor":"","seatRow":"","seatBlock":"","seatNum":"","castTags":[],"memo":"","rating":0,"eventType":"show"},
   {"id":1700000000043,"title":"バック・トゥ・ザ・フューチャー","date":"2025-07-11","time":"13:00","venueType":"shiki","venueShiki":"四季劇場〔春〕","venueOther":"","genre":"ミュージカル","seatFloor":"","seatRow":"","seatBlock":"","seatNum":"","castTags":[],"memo":"","rating":0,"eventType":"show"},
   {"id":1700000000044,"title":"美女と野獣","date":"2025-07-05","time":"18:00","venueType":"shiki","venueShiki":"電通四季劇場〔海〕","venueOther":"","genre":"ミュージカル","seatFloor":"","seatRow":"","seatBlock":"","seatNum":"","castTags":[],"memo":"","rating":0,"eventType":"show"},
   {"id":1700000000045,"title":"アナと雪の女王","date":"2025-06-28","time":"18:00","venueType":"shiki","venueShiki":"四季劇場〔春〕","venueOther":"","genre":"ミュージカル","seatFloor":"","seatRow":"","seatBlock":"","seatNum":"","castTags":[],"memo":"","rating":0,"eventType":"show"},
   {"id":1700000000046,"title":"ウィキッド","date":"2025-06-21","time":"18:00","venueType":"shiki","venueShiki":"大阪四季劇場","venueOther":"","genre":"ミュージカル","seatFloor":"","seatRow":"","seatBlock":"","seatNum":"","castTags":[],"memo":"","rating":0,"eventType":"show"},
   {"id":1700000000047,"title":"ウィキッド","date":"2025-06-21","time":"13:00","venueType":"shiki","venueShiki":"大阪四季劇場","venueOther":"","genre":"ミュージカル","seatFloor":"","seatRow":"","seatBlock":"","seatNum":"","castTags":[],"memo":"","rating":0,"eventType":"show"},
-  {"id":1700000000048,"title":"ゴースト＆レディ","date":"2025-06-20","time":"13:00","venueType":"shiki","venueShiki":"名古屋MTG四季劇場","venueOther":"","genre":"ミュージカル","seatFloor":"","seatRow":"","seatBlock":"","seatNum":"","castTags":[],"memo":"","rating":0,"eventType":"show"},
+  {"id":1700000000048,"title":"ゴースト＆レディ","date":"2025-06-20","time":"13:00","venueType":"shiki","venueShiki":"MTG名古屋四季劇場","venueOther":"","genre":"ミュージカル","seatFloor":"","seatRow":"","seatBlock":"","seatNum":"","castTags":[],"memo":"","rating":0,"eventType":"show"},
   {"id":1700000000049,"title":"ライオンキング","date":"2025-05-31","time":"18:00","venueType":"shiki","venueShiki":"四季劇場〔春〕","venueOther":"","genre":"ミュージカル","seatFloor":"","seatRow":"","seatBlock":"","seatNum":"","castTags":[],"memo":"","rating":0,"eventType":"show"},
   {"id":1700000000050,"title":"アラジン","date":"2025-05-24","time":"18:00","venueType":"shiki","venueShiki":"四季劇場〔春〕","venueOther":"","genre":"ミュージカル","seatFloor":"","seatRow":"","seatBlock":"","seatNum":"","castTags":[],"memo":"","rating":0,"eventType":"show"},
   {"id":1700000000051,"title":"美女と野獣","date":"2025-05-17","time":"18:00","venueType":"shiki","venueShiki":"電通四季劇場〔海〕","venueOther":"","genre":"ミュージカル","seatFloor":"","seatRow":"","seatBlock":"","seatNum":"","castTags":[],"memo":"","rating":0,"eventType":"show"},
   {"id":1700000000052,"title":"美女と野獣","date":"2025-05-17","time":"13:00","venueType":"shiki","venueShiki":"電通四季劇場〔海〕","venueOther":"","genre":"ミュージカル","seatFloor":"","seatRow":"","seatBlock":"","seatNum":"","castTags":[],"memo":"","rating":0,"eventType":"show"},
-  {"id":1700000000053,"title":"ゴースト＆レディ","date":"2025-05-15","time":"13:00","venueType":"shiki","venueShiki":"名古屋MTG四季劇場","venueOther":"","genre":"ミュージカル","seatFloor":"","seatRow":"","seatBlock":"","seatNum":"","castTags":[],"memo":"","rating":0,"eventType":"show"},
+  {"id":1700000000053,"title":"ゴースト＆レディ","date":"2025-05-15","time":"13:00","venueType":"shiki","venueShiki":"MTG名古屋四季劇場","venueOther":"","genre":"ミュージカル","seatFloor":"","seatRow":"","seatBlock":"","seatNum":"","castTags":[],"memo":"","rating":0,"eventType":"show"},
   {"id":1700000000054,"title":"バック・トゥ・ザ・フューチャー","date":"2025-05-10","time":"18:00","venueType":"shiki","venueShiki":"四季劇場〔春〕","venueOther":"","genre":"ミュージカル","seatFloor":"","seatRow":"","seatBlock":"","seatNum":"","castTags":[],"memo":"","rating":0,"eventType":"show"},
   {"id":1700000000055,"title":"浅利演出事務所主催公演『ミュージカル李香蘭』","date":"2025-05-04","time":"13:00","venueType":"shiki","venueShiki":"四季劇場〔春〕","venueOther":"","genre":"ミュージカル","seatFloor":"","seatRow":"","seatBlock":"","seatNum":"","castTags":[],"memo":"","rating":0,"eventType":"show"},
   {"id":1700000000056,"title":"美女と野獣","date":"2025-05-03","time":"18:00","venueType":"shiki","venueShiki":"電通四季劇場〔海〕","venueOther":"","genre":"ミュージカル","seatFloor":"","seatRow":"","seatBlock":"","seatNum":"","castTags":[],"memo":"","rating":0,"eventType":"show"},
@@ -1205,8 +1220,9 @@ function App() {
       if(s){
         const a=normalizeShowsActors(JSON.parse(s));
         const b=moveTitleEmojiToIcons(a.arr);
-        setShows(b.arr);
-        if(a.changed||b.changed) localStorage.setItem(STORAGE_KEY, JSON.stringify(b.arr));
+        const c=normalizeVenues(b.arr);
+        setShows(c.arr);
+        if(a.changed||b.changed||c.changed) localStorage.setItem(STORAGE_KEY, JSON.stringify(c.arr));
       }
     } catch(e){}
   },[]);
@@ -1232,7 +1248,7 @@ function App() {
         const data = JSON.parse(ev.target.result);
         if (!Array.isArray(data)) throw new Error();
         if (window.confirm(`${data.length}件の記録を復元します。現在のデータは上書きされます。よろしいですか？`)) {
-          persist(moveTitleEmojiToIcons(normalizeShowsActors(data).arr).arr);
+          persist(normalizeVenues(moveTitleEmojiToIcons(normalizeShowsActors(data).arr).arr).arr);
           alert("復元しました！");
         }
       } catch {
