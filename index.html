@@ -1011,7 +1011,7 @@ function App() {
                     const isOpen=openTitle===title;
                     const list=isOpen?pastOnly.filter(s=>s.title===title).sort((a,b)=>b.date.localeCompare(a.date)||(b.time||"").localeCompare(a.time||"")):[];
                     return (
-                      <div key={title}>
+                      <div key={title} style={{minWidth:0}}>
                       <div onClick={()=>setOpenTitle(isOpen?null:title)} role="button" aria-expanded={isOpen}
                         style={{display:"flex",alignItems:"center",gap:"8px",padding:"7px 10px",cursor:"pointer",
                         background:isOpen?"#221808":"#161008",border:`1px solid ${isOpen?"#5a4520":"#2a2010"}`,minWidth:0,
@@ -1029,15 +1029,18 @@ function App() {
                           {list.map((s,i)=>{
                             const venue=showVenue(s); const seat=formatSeat(s);
                             return (
-                              <div key={s.id} onClick={()=>setModal(s)} title="タップで編集" style={{display:"flex",alignItems:"baseline",gap:"8px",
-                                padding:"6px 10px 6px 28px",borderBottom:i<list.length-1?"1px solid #1a1408":"none",cursor:"pointer",minWidth:0,flexWrap:"wrap"}}>
-                                <span style={{fontSize:"11px",color:"#6a5030",flexShrink:0,minWidth:"2.2em",textAlign:"right"}}>{list.length-i}</span>
-                                <span style={{fontSize:"14px",color:"#c8a850",flexShrink:0,fontWeight:"700",letterSpacing:"1px"}}>{s.date.replace(/-/g,"/")}</span>
-                                {s.time&&<span style={{fontSize:"12px",color:"#9a7840",flexShrink:0}}>{s.time}</span>}
-                                <span style={{fontSize:"11px",color:"#9a7840",flex:1,minWidth:0,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>
-                                  {[venue,seat].filter(Boolean).join("　")}
-                                </span>
-                                {s.rating>0&&<span style={{fontSize:"10px",color:"#c0a040",flexShrink:0}}>★{s.rating}</span>}
+                              <div key={s.id} style={{padding:"6px 10px 6px 12px",borderBottom:i<list.length-1?"1px solid #1a1408":"none",minWidth:0}}>
+                                <div style={{display:"flex",alignItems:"baseline",gap:"8px",minWidth:0}}>
+                                  <span style={{fontSize:"11px",color:"#6a5030",flexShrink:0,minWidth:"2.2em",textAlign:"right"}}>{list.length-i}</span>
+                                  <span style={{fontSize:"14px",color:"#c8a850",fontWeight:"700",letterSpacing:"1px"}}>{s.date.replace(/-/g,"/")}</span>
+                                  {s.time&&<span style={{fontSize:"12px",color:"#9a7840"}}>{s.time}</span>}
+                                  {s.rating>0&&<span style={{fontSize:"11px",color:"#c0a040",marginLeft:"auto",flexShrink:0}}>★{s.rating}</span>}
+                                </div>
+                                {(venue||seat)&&(
+                                  <div style={{fontSize:"11px",color:"#9a7840",margin:"2px 0 0 calc(2.2em + 8px)",lineHeight:1.5,overflowWrap:"anywhere"}}>
+                                    {[venue,seat].filter(Boolean).join("　")}
+                                  </div>
+                                )}
                               </div>
                             );
                           })}
