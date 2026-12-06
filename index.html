@@ -755,7 +755,7 @@ function ShowCard({ show, onEdit, onDelete, onActorClick, onDuplicate, onTitleCl
 }
 
 // ── Modal ──
-function Modal({ show, onClose, onSave, allActors, allTitles, allRoles }) {
+function Modal({ show, onClose, onSave, onDelete, allActors, allTitles, allRoles }) {
   const [form, setForm] = useState(show ? {...show, castTags:show.castTags||[], castRoles:show.castRoles||{}} : {...emptyForm});
   const [castImport, setCastImport] = useState(false);
   const set = (k,v) => setForm(f=>({...f,[k]:v}));
@@ -794,11 +794,13 @@ function Modal({ show, onClose, onSave, allActors, allTitles, allRoles }) {
               {[...new Set([...SHIKI_PRESETS,...(allTitles||[])])].map(p=><option key={p} value={p}/>)}
             </datalist>
           </div>
-          <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:"12px"}}>
-            <div><label style={lbl}>日付 *</label>
-              <input type="date" style={inp} value={form.date} onChange={e=>set("date",e.target.value)}/></div>
-            <div><label style={lbl}>時間</label>
-              <input type="time" style={inp} value={form.time} onChange={e=>set("time",e.target.value)}/></div>
+          <div style={{display:"grid",gridTemplateColumns:"minmax(0,1fr) minmax(0,1fr)",gap:"12px"}}>
+            <div style={{minWidth:0}}><label style={lbl}>日付 *</label>
+              <input type="date" style={{...inp,minWidth:0,maxWidth:"100%",WebkitAppearance:"none",appearance:"none",display:"block",minHeight:"36px"}}
+                value={form.date} onChange={e=>set("date",e.target.value)}/></div>
+            <div style={{minWidth:0}}><label style={lbl}>時間</label>
+              <input type="time" style={{...inp,minWidth:0,maxWidth:"100%",WebkitAppearance:"none",appearance:"none",display:"block",minHeight:"36px"}}
+                value={form.time} onChange={e=>set("time",e.target.value)}/></div>
           </div>
           <div><label style={lbl}>ジャンル</label>
             <select style={inp} value={form.genre} onChange={e=>set("genre",e.target.value)}>
@@ -817,6 +819,7 @@ function Modal({ show, onClose, onSave, allActors, allTitles, allRoles }) {
             </div>
             {form.venueType==="shiki"
               ? <select style={inp} value={form.venueShiki} onChange={e=>set("venueShiki",e.target.value)}>
+                  {form.venueShiki&&!SHIKI_NAMES.includes(form.venueShiki)&&<option value={form.venueShiki}>{form.venueShiki}</option>}
                   {SHIKI_NAMES.map(n=><option key={n} value={n}>{n}</option>)}
                 </select>
               : <div>
@@ -876,7 +879,9 @@ function Modal({ show, onClose, onSave, allActors, allTitles, allRoles }) {
               value={form.memo} onChange={e=>set("memo",e.target.value)} placeholder="感想、印象に残ったシーンなど..."/>
           </div>
         </div>
-        <div style={{display:"flex",gap:"10px",marginTop:"18px",justifyContent:"flex-end"}}>
+        <div style={{display:"flex",gap:"10px",marginTop:"18px",justifyContent:"flex-end",flexWrap:"wrap"}}>
+          {show&&show.id&&onDelete&&<button onClick={()=>onDelete(show.id)} style={{padding:"8px 14px",background:"none",
+            border:"1px solid #5a2020",color:"#e87060",cursor:"pointer",fontSize:"13px",letterSpacing:"1px",marginRight:"auto"}}>削除</button>}
           <button onClick={onClose} style={{padding:"8px 20px",background:"none",border:"1px solid #3a2e1e",
             color:"#a07830",cursor:"pointer",fontSize:"13px",letterSpacing:"1px"}}>キャンセル</button>
           <button onClick={()=>canSave&&onSave(form)} style={{padding:"8px 24px",
@@ -1630,6 +1635,7 @@ function App() {
       {detailShow&&<ShowDetail show={detailShow} onClose={()=>setDetailShow(null)}/>}
 
       {modal&&<Modal show={modal==="new"?null:modal} onClose={()=>setModal(null)} onSave={handleSave}
+        onDelete={id=>{ if(window.confirm("この予定を削除しますか？")){ persist(shows.filter(s=>s.id!==id)); setModal(null); } }}
         allActors={collectActors(shows)}
         allRoles={(()=>{
           const by={__all:new Set()};
