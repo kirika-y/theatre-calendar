@@ -325,12 +325,59 @@ function parseCastText(text) {
     const roleFor = ()=> ensemble&&heads.length>1 ? heads[Math.min(k,heads.length-1)] : role;
     for (let i=0;i<toks.length;i+=2) {
       const a=toks[i], b=toks[i+1];
-      if (b && !a.note) entries.push({role:roleFor(), name:`${a.word} ${b.word}`, note:b.note});
-      else { entries.push({role:roleFor(), name:a.word, note:a.note}); i--; }
+      const e = (b && !a.note) ? {role:roleFor(), name:`${a.word} ${b.word}`, note:b.note}
+                               : {role:roleFor(), name:a.word, note:a.note};
+      if (!(b && !a.note)) i--;
+      if (ensemble) e.ens = true;
+      entries.push(e);
       k++;
     }
   }
+  numberEnsembleSlots(entries);
   return entries;
+}
+// 注記を日付の範囲に分解（読めないときは null）
+function castNoteRanges(note) {
+  const out=[];
+  for (const it of note.split("，").map(s=>s.trim()).filter(Boolean)) {
+    const m = it.match(/^(\d+)日?(?:～(\d+)日?)?(?:（?(昼|夜|マチネ|ソワレ)）?)?$/);
+    if (!m) return null;
+    const s = m[3]==="マチネ"?"昼":m[3]==="ソワレ"?"夜":m[3]||null;
+    out.push({a:+m[1], b:m[2]?+m[2]:+m[1], s});
+  }
+  return out.length ? out : null;
+}
+function castNotesOverlap(n1, n2) {
+  const r1=castNoteRanges(n1), r2=castNoteRanges(n2);
+  if (!r1||!r2) return true;
+  return r1.some(x=>r2.some(y=>x.a<=y.b && y.a<=x.b && (!x.s||!y.s||x.s===y.s)));
+}
+// アンサンブルを見出しごとに上から「男性1枠」「女性2枠」…と番号付けする。
+// 出演日が重ならない人が続くときは、交代で同じ枠に入っているとみなして同じ番号にする
+function numberEnsembleSlots(entries) {
+  const state = {};
+  entries.forEach(e=>{
+    if (!e.ens) return;
+    const head = e.role;
+    const st = state[head] ||= {n:0, notes:null};
+    const sameSlot = st.notes && e.note && st.notes.every(n=>!castNotesOverlap(n, e.note));
+    if (sameSlot) st.notes.push(e.note);
+    else { st.n++; st.notes = e.note ? [e.note] : null; }
+    const prefix = head.replace(/アンサンブル$/,"") || head;
+    e.role = `${prefix}${st.n}枠`;
+    e.head = head;
+    delete e.ens;
+  });
+  // 2列表で交互に並んだアンサンブルを、見出しの順（男性→女性）にまとめ直す
+  const heads = [...new Set(entries.filter(e=>e.head).map(e=>e.head))];
+  for (let s=0; s<entries.length; ) {
+    if (!entries[s].head) { s++; continue; }
+    let t=s; while (t<entries.length && entries[t].head) t++;
+    const run = entries.slice(s,t).map((e,i)=>({e,i}))
+      .sort((x,y)=>heads.indexOf(x.e.head)-heads.indexOf(y.e.head) || x.i-y.i).map(x=>x.e);
+    entries.splice(s, t-s, ...run);
+    s=t;
+  }
 }
 
 // 役名付きの出演者表記（例：エルサ 中原 詩乃）
