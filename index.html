@@ -174,7 +174,7 @@ const emptyForm = {
   venueType:"shiki", venueShiki:SHIKI_NAMES[0], venueOther:"",
   genre:"ミュージカル",
   seatFloor:"", seatRow:"", seatBlock:"", seatNum:"",
-  castTags:[], memo:"", rating:0, eventType:"show",
+  castTags:[], castRoles:{}, memo:"", rating:0, eventType:"show",
 };
 
 
@@ -255,6 +255,159 @@ function collectActors(shows) {
   return [...s].sort((a,b) => a.localeCompare(b, "ja"));
 }
 
+// ── キャスト表の貼り付け取り込み ──
+// 劇団四季の週間キャスト表をコピー（またはスクショのテキスト認識でコピー）した文章から
+// 「役名・俳優名・出演日の注記」を読み取る
+function normalizeCastText(t) {
+  return t.replace(/\r/g,"")
+    .replace(/[　\t]/g," ")
+    .replace(/\(/g,"（").replace(/\)/g,"）")
+    .replace(/[〜~\-－−]/g,"～")
+    .replace(/[,、，]/g,"，")
+    .replace(/ *（ */g,"（").replace(/ *）/g,"）")
+    .replace(/ +/g," ");
+}
+// 括弧の注記（入れ子1段まで）を手前の語にくっつけて語に分ける
+function castTokens(line) {
+  const out=[]; let cur=""; let depth=0;
+  for (const ch of line) {
+    if (ch==="（") { depth++; cur+=ch; continue; }
+    if (ch==="）") { depth=Math.max(0,depth-1); cur+=ch; continue; }
+    if (ch===" " && depth===0) { if(cur) out.push(cur); cur=""; continue; }
+    cur+=ch;
+  }
+  if (cur) out.push(cur);
+  // 「（…）」だけの語は直前の語の注記にする
+  const merged=[];
+  out.forEach(t=>{ if(t.startsWith("（")&&merged.length) merged[merged.length-1]+=t; else merged.push(t); });
+  return merged.map(t=>{
+    const i=t.indexOf("（");
+    return i<0 ? {word:t, note:""} : {word:t.slice(0,i), note:t.slice(i+1).replace(/）$/,"")};
+  }).filter(x=>x.word||x.note);
+}
+// 注記（例：2日，4日，5日（夜） / 2日～5日 / 5日（昼））が、その公演日に当てはまるか
+function castNoteMatches(note, day, slot) {
+  if (!note) return true;
+  if (!day) return true;
+  const items = note.split("，").map(s=>s.trim()).filter(Boolean);
+  let parsedAny=false;
+  for (const it of items) {
+    const m = it.match(/^(\d+)日?(?:～(\d+)日?)?(?:（?(昼|夜|マチネ|ソワレ)）?)?$/);
+    if (!m) continue;
+    parsedAny=true;
+    const a=+m[1], b=m[2]?+m[2]:a;
+    const s = m[3]==="マチネ"?"昼":m[3]==="ソワレ"?"夜":m[3];
+    if (day>=a && day<=b && (!s || !slot || s===slot)) return true;
+  }
+  return !parsedAny; // 読めない注記は対象として残す
+}
+function parseCastText(text) {
+  const entries=[]; let role=""; let ensemble=false; let heads=[];
+  const lines = normalizeCastText(text).split("\n").map(l=>l.trim());
+  for (const line of lines) {
+    if (!line) continue;
+    if (/^[─━\-ー＿_=＝・]{3,}$/.test(line)) { role=""; ensemble=false; continue; }
+    if (/キャスト|更新|※/.test(line) && !/【/.test(line)) continue;
+    const h = [...line.matchAll(/【([^】]+)】/g)].map(m=>m[1]);
+    if (h.length) {
+      heads = h; role = h[0]; ensemble = true;
+      const rest = line.replace(/【[^】]+】/g," ").trim();
+      if (!rest) continue;
+    }
+    let toks = castTokens(line.replace(/【[^】]+】/g," ").trim());
+    if (!toks.length) continue;
+    // 1語だけの行：役名（注記なし）
+    if (toks.length===1 && !toks[0].note && !ensemble) { role=toks[0].word; continue; }
+    // 奇数語なら先頭は役名（例：エルサ 中原 詩乃）
+    if (!ensemble && toks.length%2===1 && !toks[0].note) { role=toks[0].word; heads=[]; toks=toks.slice(1); }
+    // 2列のアンサンブル表は、行の中の k 人目を k 列目の見出しに割り当てる
+    let k=0;
+    const roleFor = ()=> ensemble&&heads.length>1 ? heads[Math.min(k,heads.length-1)] : role;
+    for (let i=0;i<toks.length;i+=2) {
+      const a=toks[i], b=toks[i+1];
+      if (b && !a.note) entries.push({role:roleFor(), name:`${a.word} ${b.word}`, note:b.note});
+      else { entries.push({role:roleFor(), name:a.word, note:a.note}); i--; }
+      k++;
+    }
+  }
+  return entries;
+}
+
+// 役名付きの出演者表記（例：エルサ 中原 詩乃）
+function castLabel(show, name) {
+  const r=(show.castRoles||{})[name];
+  return r ? `${r} ${name}` : name;
+}
+// 既存の役者名の書き方（スペースの有無）に合わせる
+function matchActorName(name, allActors) {
+  const plain=name.replace(/[ 　]/g,"");
+  const hit=allActors.find(a=>a.replace(/[ 　]/g,"")===plain);
+  if (hit) return hit;
+  const useSpace = allActors.length===0 || allActors.some(a=>/[ 　]/.test(a));
+  return useSpace ? name : plain;
+}
+function showSlot(time) { return time ? (time<"16:00"?"昼":"夜") : null; }
+
+function CastImport({ form, allActors, onAdd, onClose }) {
+  const [text, setText] = useState("");
+  const [checked, setChecked] = useState({});
+  const day = form.date ? Number(form.date.slice(8,10)) : null;
+  const slot = showSlot(form.time);
+  const entries = text.trim() ? parseCastText(text) : [];
+  const keyOf = (e,i)=>`${i}:${e.name}`;
+  const isOn = (e,i)=> checked[keyOf(e,i)] ?? castNoteMatches(e.note, day, slot);
+  const picked = entries.filter(isOn);
+  const groups = [];
+  entries.forEach((e,i)=>{
+    const g = groups.find(x=>x.role===e.role);
+    if (g) g.items.push([e,i]); else groups.push({role:e.role, items:[[e,i]]});
+  });
+  const btn = {background:"none",border:"1px solid #3a2e1e",color:"#906820",cursor:"pointer",fontSize:"12px",padding:"4px 10px"};
+  return (
+    <div style={{marginTop:"8px",border:"1px solid #5a4520",background:"#110d05",padding:"10px"}}>
+      <div style={{fontSize:"11px",color:"#906820",lineHeight:1.7,marginBottom:"6px"}}>
+        週間キャスト表の文章を貼り付けてください。スクショの場合は、写真アプリで文字を長押しして選択・コピーできます。
+        {day
+          ? <><br/>この公演（{form.date.slice(5).replace("-","/")}{slot?`・${slot}`:""}）の出演者を自動で選びます。</>
+          : <><br/>日付を入れると、その日の出演者だけを自動で選びます。</>}
+      </div>
+      <textarea value={text} onChange={e=>{setText(e.target.value);setChecked({});}} placeholder={"エルサ　〇〇 〇〇\nアナ　〇〇 〇〇（2日～5日）\n…"}
+        style={{width:"100%",minHeight:"90px",background:"#0d0900",border:"1px solid #3a2e1e",color:"#d4b87a",
+          fontSize:"13px",padding:"8px",outline:"none",resize:"vertical",lineHeight:1.6,boxSizing:"border-box"}}/>
+      {entries.length>0&&(
+        <div style={{marginTop:"8px",maxHeight:"260px",overflowY:"auto",borderTop:"1px solid #2a2010"}}>
+          {groups.map((g,gi)=>(
+            <div key={gi} style={{display:"flex",gap:"8px",padding:"5px 0",borderBottom:"1px solid #1a1408",minWidth:0}}>
+              <div style={{width:"6.5em",flexShrink:0,fontSize:"11px",color:"#906820",paddingTop:"2px",overflowWrap:"anywhere"}}>{g.role||"（役名なし）"}</div>
+              <div style={{flex:1,minWidth:0,display:"grid",gap:"3px"}}>
+                {g.items.map(([e,i])=>{
+                  const on=isOn(e,i);
+                  return (
+                    <label key={i} style={{display:"flex",alignItems:"baseline",gap:"6px",cursor:"pointer",minWidth:0}}>
+                      <input type="checkbox" checked={on} onChange={()=>setChecked(c=>({...c,[keyOf(e,i)]:!on}))}/>
+                      <span style={{fontSize:"13px",color:on?"#e8c55a":"#5a4520"}}>{e.name}</span>
+                      {e.note&&<span style={{fontSize:"10px",color:on?"#9a7840":"#4a3820",overflowWrap:"anywhere"}}>（{e.note}）</span>}
+                    </label>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+      <div style={{display:"flex",gap:"8px",justifyContent:"flex-end",marginTop:"8px"}}>
+        <button onClick={onClose} style={btn}>閉じる</button>
+        <button disabled={picked.length===0} onClick={()=>onAdd(picked.map(e=>({name:matchActorName(e.name,allActors),role:e.role})))}
+          style={{...btn,border:"none",fontWeight:"700",
+            background:picked.length?"linear-gradient(135deg,#8a6520,#c9a84c)":"#2a2010",
+            color:picked.length?"#1a1008":"#5a4520",cursor:picked.length?"pointer":"default"}}>
+          {picked.length}人を出演者に追加
+        </button>
+      </div>
+    </div>
+  );
+}
+
 function exportToICS(show) {
   const et = EVENT_TYPES[show.eventType||"show"];
   const venue = show.venueType==="shiki" ? show.venueShiki : show.venueOther;
@@ -274,7 +427,7 @@ function exportToICS(show) {
   const details = encodeURIComponent([
     venue && `会場: ${venue}`,
     seat  && `座席: ${seat}`,
-    (show.castTags||[]).length>0 && `出演: ${show.castTags.join("、")}`,
+    (show.castTags||[]).length>0 && `出演: ${show.castTags.map(n=>castLabel(show,n)).join("、")}`,
     show.memo && `感想: ${show.memo}`,
   ].filter(Boolean).join("\n"));
   const location = encodeURIComponent(venue||"");
@@ -288,7 +441,7 @@ function copyShow(show) {
   const seat = formatSeat(show);
   const lines = [`【${et.label}】${show.title}`,
     `${show.date}${show.time?" "+show.time:""}${venue?" / "+venue:""}`,
-    seat&&`座席: ${seat}`, (show.castTags||[]).length>0&&`出演: ${show.castTags.join("、")}`,
+    seat&&`座席: ${seat}`, (show.castTags||[]).length>0&&`出演: ${show.castTags.map(n=>castLabel(show,n)).join("、")}`,
     show.memo&&`感想: ${show.memo}`].filter(Boolean);
   navigator.clipboard.writeText(lines.join("\n")).then(()=>{
     const el = document.getElementById("copy-toast");
@@ -310,7 +463,7 @@ function StarRating({ value, onChange, readonly=false }) {
 }
 
 // ── CastInput ──
-function CastInput({ tags, onChange, allActors }) {
+function CastInput({ tags, onChange, allActors, roles={} }) {
   const [input, setInput] = useState("");
   const [open, setOpen] = useState(false);
   const suggestions = input.trim()
@@ -330,7 +483,7 @@ function CastInput({ tags, onChange, allActors }) {
         {tags.map(name=>(
           <span key={name} style={{display:"flex",alignItems:"center",gap:"4px",fontSize:"12px",
             color:"#e8c55a",background:"#2a1e08",border:"1px solid #5a4020",padding:"1px 8px",borderRadius:"10px"}}>
-            {name}
+            {roles[name]&&<span style={{fontSize:"10px",color:"#906820"}}>{roles[name]}</span>}{name}
             <span onClick={e=>{e.stopPropagation();removeTag(name);}} style={{cursor:"pointer",color:"#6a5030",fontSize:"11px"}}>✕</span>
           </span>
         ))}
@@ -447,7 +600,8 @@ function ShowCard({ show, onEdit, onDelete, onActorClick, onDuplicate, onTitleCl
 
 // ── Modal ──
 function Modal({ show, onClose, onSave, allActors, allTitles }) {
-  const [form, setForm] = useState(show ? {...show, castTags:show.castTags||[]} : {...emptyForm});
+  const [form, setForm] = useState(show ? {...show, castTags:show.castTags||[], castRoles:show.castRoles||{}} : {...emptyForm});
+  const [castImport, setCastImport] = useState(false);
   const set = (k,v) => setForm(f=>({...f,[k]:v}));
   const inp = {width:"100%",background:"#110d05",border:"1px solid #3a2e1e",borderRadius:"2px",
     color:"#d4b87a",padding:"8px 10px",fontSize:"13px",outline:"none",boxSizing:"border-box"};
@@ -535,8 +689,26 @@ function Modal({ show, onClose, onSave, allActors, allTitles }) {
                 <input style={inp} value={form.seatNum} onChange={e=>set("seatNum",e.target.value)} placeholder="24"/></div>
             </div>
           </div>
-          <div><label style={lbl}>出演者</label>
-            <CastInput tags={form.castTags||[]} onChange={tags=>set("castTags",tags)} allActors={allActors}/>
+          <div>
+            <div style={{display:"flex",justifyContent:"space-between",alignItems:"baseline"}}>
+              <label style={lbl}>出演者</label>
+              {!castImport&&<button onClick={()=>setCastImport(true)} style={{background:"none",border:"none",
+                color:"#c9a84c",cursor:"pointer",fontSize:"12px",padding:0}}>📋 キャスト表から取り込み</button>}
+            </div>
+            <CastInput tags={form.castTags||[]} roles={form.castRoles||{}} allActors={allActors}
+              onChange={tags=>setForm(f=>{
+                const roles={}; Object.entries(f.castRoles||{}).forEach(([n,r])=>{ if(tags.includes(n)) roles[n]=r; });
+                return {...f, castTags:tags, castRoles:roles};
+              })}/>
+            {castImport&&<CastImport form={form} allActors={allActors} onClose={()=>setCastImport(false)}
+              onAdd={list=>{
+                setForm(f=>{
+                  const tags=[...(f.castTags||[])]; const roles={...(f.castRoles||{})};
+                  list.forEach(({name,role})=>{ if(!tags.includes(name)) tags.push(name); if(role) roles[name]=role; });
+                  return {...f, castTags:tags, castRoles:roles};
+                });
+                setCastImport(false);
+              }}/>}
           </div>
           <div><label style={lbl}>感想メモ</label>
             <textarea style={{...inp,resize:"vertical",minHeight:"80px",lineHeight:1.7}}
@@ -751,7 +923,9 @@ function ShowDetail({ show, onClose }) {
           {row("座席", seat||<span style={{color:"#5a4520"}}>―</span>)}
           {row("出演者", cast.length
             ? <div style={{display:"flex",flexWrap:"wrap",gap:"6px"}}>{cast.map(n=>(
-                <span key={n} style={{fontSize:"13px",color:"#e8c55a",border:"1px solid #5a4520",padding:"1px 8px"}}>{n}</span>))}</div>
+                <span key={n} style={{fontSize:"13px",color:"#e8c55a",border:"1px solid #5a4520",padding:"1px 8px"}}>
+                  {(show.castRoles||{})[n]&&<span style={{fontSize:"10px",color:"#906820",marginRight:"4px"}}>{show.castRoles[n]}</span>}{n}
+                </span>))}</div>
             : <span style={{color:"#5a4520"}}>―</span>)}
           {row("感想", show.memo
             ? <div style={{whiteSpace:"pre-wrap",fontStyle:"italic",color:"#d8c080"}}>{show.memo}</div>
