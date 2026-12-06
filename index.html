@@ -513,13 +513,30 @@ function StarRating({ value, onChange, readonly=false }) {
 }
 
 // ── CastInput ──
-function CastInput({ tags, onChange, allActors, roles={} }) {
+function CastInput({ tags, onChange, allActors, roles={}, onRolesChange, roleSuggestions=[] }) {
   const [input, setInput] = useState("");
   const [open, setOpen] = useState(false);
+  const [editing, setEditing] = useState(null);   // 役名を編集中の俳優名
+  const [roleInput, setRoleInput] = useState("");
+  const setRole = (name, role) => {
+    if (!onRolesChange) return;
+    const next = {...roles}; const r = (role||"").trim();
+    if (r) next[name] = r; else delete next[name];
+    onRolesChange(next);
+  };
+  const startEdit = name => { if(!onRolesChange) return; setEditing(name); setRoleInput(roles[name]||""); };
+  const finishEdit = () => { if (editing) setRole(editing, roleInput); setEditing(null); };
   const suggestions = input.trim()
     ? allActors.filter(a=>a.includes(input.trim())&&!tags.includes(a))
     : allActors.filter(a=>!tags.includes(a));
-  const addTag = name => { const n=name.trim(); if(n&&!tags.includes(n)) onChange([...tags,n]); setInput(""); setOpen(false); };
+  const addTag = raw => {
+    let n=raw.trim(), r="";
+    const m = n.match(/^(.+?)[：:](.+)$/);   // 「役名：名前」の形でも追加できる
+    if (m && onRolesChange) { r=m[1].trim(); n=m[2].trim(); }
+    if (n && !tags.includes(n)) onChange([...tags,n]);
+    if (n && r) setRole(n, r);
+    setInput(""); setOpen(false);
+  };
   const removeTag = name => onChange(tags.filter(t=>t!==name));
   const handleKey = e => {
     if((e.key==="Enter"||e.key===",")&&input.trim()){ e.preventDefault(); addTag(input.replace(/,/g,"")); }
@@ -533,7 +550,13 @@ function CastInput({ tags, onChange, allActors, roles={} }) {
         {tags.map(name=>(
           <span key={name} style={{display:"flex",alignItems:"center",gap:"4px",fontSize:"12px",
             color:"#e8c55a",background:"#2a1e08",border:"1px solid #5a4020",padding:"1px 8px",borderRadius:"10px"}}>
-            {roles[name]&&<span style={{fontSize:"10px",color:"#906820"}}>{roles[name]}</span>}{name}
+            <span onClick={e=>{e.stopPropagation();startEdit(name);}} title="タップで役名を設定"
+              style={{cursor:onRolesChange?"pointer":"default",display:"inline-flex",gap:"4px",alignItems:"baseline"}}>
+              {roles[name]
+                ? <span style={{fontSize:"10px",color:"#906820"}}>{roles[name]}</span>
+                : onRolesChange&&<span style={{fontSize:"10px",color:"#5a4520"}}>＋役</span>}
+              {name}
+            </span>
             <span onClick={e=>{e.stopPropagation();removeTag(name);}} style={{cursor:"pointer",color:"#6a5030",fontSize:"11px"}}>✕</span>
           </span>
         ))}
@@ -555,7 +578,25 @@ function CastInput({ tags, onChange, allActors, roles={} }) {
           ))}
         </div>
       )}
-      <p style={{margin:"4px 0 0",fontSize:"10px",color:"#4a3820",letterSpacing:"1px"}}>Enter・カンマで追加 / 過去の記録から候補を表示</p>
+      {editing&&(
+        <div style={{marginTop:"6px",padding:"8px",border:"1px solid #5a4520",background:"#1a1408",display:"flex",
+          gap:"6px",alignItems:"center",flexWrap:"wrap",minWidth:0}}>
+          <span style={{fontSize:"12px",color:"#e8c55a",flexShrink:0}}>{editing} の役名</span>
+          <input autoFocus value={roleInput} list="cast-role-options" onChange={e=>setRoleInput(e.target.value)}
+            onKeyDown={e=>{ if(e.key==="Enter"){ e.preventDefault(); finishEdit(); } if(e.key==="Escape") setEditing(null); }}
+            placeholder="例：エルサ、男性1枠"
+            style={{flex:1,minWidth:"8em",background:"#110d05",border:"1px solid #3a2e1e",color:"#d4b87a",
+              fontSize:"13px",padding:"5px 8px",outline:"none"}}/>
+          <datalist id="cast-role-options">{roleSuggestions.map(r=><option key={r} value={r}/>)}</datalist>
+          <button onClick={finishEdit} style={{background:"linear-gradient(135deg,#8a6520,#c9a84c)",border:"none",
+            color:"#1a1008",fontSize:"12px",fontWeight:"700",padding:"5px 12px",cursor:"pointer"}}>決定</button>
+          {roles[editing]&&<button onClick={()=>{setRole(editing,"");setEditing(null);}} style={{background:"none",
+            border:"1px solid #3a2e1e",color:"#906820",fontSize:"12px",padding:"5px 8px",cursor:"pointer"}}>役名を外す</button>}
+        </div>
+      )}
+      <p style={{margin:"4px 0 0",fontSize:"10px",color:"#4a3820",letterSpacing:"1px",lineHeight:1.6}}>
+        Enter・カンマで追加 / 過去の記録から候補を表示{onRolesChange&&<><br/>名前をタップで役名を設定 /「役名：名前」でも追加できます</>}
+      </p>
     </div>
   );
 }
@@ -650,7 +691,7 @@ function ShowCard({ show, onEdit, onDelete, onActorClick, onDuplicate, onTitleCl
 }
 
 // ── Modal ──
-function Modal({ show, onClose, onSave, allActors, allTitles }) {
+function Modal({ show, onClose, onSave, allActors, allTitles, allRoles }) {
   const [form, setForm] = useState(show ? {...show, castTags:show.castTags||[], castRoles:show.castRoles||{}} : {...emptyForm});
   const [castImport, setCastImport] = useState(false);
   const set = (k,v) => setForm(f=>({...f,[k]:v}));
@@ -747,6 +788,11 @@ function Modal({ show, onClose, onSave, allActors, allTitles }) {
                 color:"#c9a84c",cursor:"pointer",fontSize:"12px",padding:0}}>📋 キャスト表から取り込み</button>}
             </div>
             <CastInput tags={form.castTags||[]} roles={form.castRoles||{}} allActors={allActors}
+              onRolesChange={roles=>setForm(f=>({...f, castRoles:roles}))}
+              roleSuggestions={(()=>{
+                const same=(allRoles||{})[form.title]||[]; const all=(allRoles||{}).__all||[];
+                return [...new Set([...same,...all])];
+              })()}
               onChange={tags=>setForm(f=>{
                 const roles={}; Object.entries(f.castRoles||{}).forEach(([n,r])=>{ if(tags.includes(n)) roles[n]=r; });
                 return {...f, castTags:tags, castRoles:roles};
@@ -1476,6 +1522,11 @@ function App() {
 
       {modal&&<Modal show={modal==="new"?null:modal} onClose={()=>setModal(null)} onSave={handleSave}
         allActors={collectActors(shows)}
+        allRoles={(()=>{
+          const by={__all:new Set()};
+          shows.forEach(s=>Object.values(s.castRoles||{}).forEach(r=>{ (by[s.title] ||= new Set()).add(r); by.__all.add(r); }));
+          return Object.fromEntries(Object.entries(by).map(([k,v])=>[k,[...v]]));
+        })()}
         allTitles={Object.assign([...new Set(shows.map(s=>s.title).filter(Boolean))].sort(),
           {__venues:[...new Set(shows.filter(s=>s.venueType==="other").map(s=>s.venueOther).filter(Boolean))].sort()}
         )}/>}
