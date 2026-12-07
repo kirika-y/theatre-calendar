@@ -1311,12 +1311,14 @@ function App() {
     </div>
   );
 
-  const showList = (list) => (
+  // 鑑賞済は1回分の詳細カード、予定は演目詳細を開く
+  const showList = (list, perShow=false) => (
     <div style={displayMode==="card"
       ?{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(240px,1fr))",gap:"10px"}
       :{display:"grid",gridTemplateColumns:"minmax(0,1fr)",gap:"0"}}>
       {list.map(s=>(
-        <ShowCard key={s.id} show={s} onEdit={setModal} onDelete={handleDelete} onTitleClick={setDetailTitle}
+        <ShowCard key={s.id} show={s} onEdit={setModal} onDelete={handleDelete}
+          onTitleClick={setDetailTitle} onShowClick={perShow?setDetailShow:undefined}
           onActorClick={selectActor} onDuplicate={handleDuplicate} cardMode={displayMode==="card"}/>
       ))}
     </div>
@@ -1376,7 +1378,7 @@ function App() {
         )}
 
         {view==="upcoming"&&(filtered(upcoming).length===0?empty("予定している公演はありません","🎭"):showList(filtered(upcoming)))}
-        {view==="past"&&(filtered(past).length===0?empty("鑑賞済みの記録はありません","📖"):showList(filtered(past)))}
+        {view==="past"&&(filtered(past).length===0?empty("鑑賞済みの記録はありません","📖"):showList(filtered(past),true))}
 
         {view==="runs"&&(
           <RunsView shows={shows} today={today} onEdit={setModal} onTitleClick={setDetailTitle}
