@@ -74,6 +74,32 @@ function updateSettings(patch) {
 }
 applySettings();
 
+// ── 役者の旧名 ──
+// 改名した役者の「旧名 → 今の名前」を設定に持つ（SETTINGS.actorAliases）。
+// 記録は当時の名前のまま残し、集計・役者ページ・写真では同じ人として扱う
+function actorAliasMap() {
+  const m = SETTINGS.actorAliases;
+  return m && typeof m==="object" && !Array.isArray(m) ? m : {};
+}
+// 今の名前（旧名が続けて改名されていても最後までたどる）
+function actorKey(name) {
+  const m = actorAliasMap(); let n = name; const seen = new Set();
+  while (m[n] && !seen.has(n)) { seen.add(n); n = m[n]; }
+  return n;
+}
+// その人の旧名の一覧
+function actorOldNames(name) {
+  return Object.keys(actorAliasMap()).filter(o=>o!==name && actorKey(o)===name);
+}
+// 記録の中で、その人（旧名を含む）として出ている名前
+function castNameFor(show, person) {
+  return (show.castTags||[]).find(n=>actorKey(n)===person) || null;
+}
+function showHasActor(show, person) { return !!castNameFor(show, person); }
+function roleOfActor(show, person) {
+  const n = castNameFor(show, person); return n ? (show.castRoles||{})[n] : undefined;
+}
+
 // 最終バックアップ日（設定とは別に保存：古いバックアップを戻しても日付が巻き戻らないように）
 const LAST_BACKUP_KEY = "theatre-calendar-last-backup";
 const BACKUP_SNOOZE_KEY = "theatre-calendar-backup-snooze";
@@ -200,14 +226,19 @@ function formatSeat(f) {
 
 // ── ActorPhoto ──
 // 1人につき写真を何枚でも登録できる。表示するたびにランダムで1枚出す
+// 今の名前の写真＋旧名で登録した写真。どの名前で保存されているかも持つ
+function personPhotos(name) {
+  return [name, ...actorOldNames(name)].flatMap(k=>getActorPhotos(k).map(src=>({src,key:k})));
+}
 function ActorPhoto({ name }) {
-  const [photos, setPhotos] = React.useState(()=>getActorPhotos(name));
+  const [items, setItems] = React.useState(()=>personPhotos(name));
+  const photos = items.map(x=>x.src);
   const [cur, setCur] = React.useState(()=>Math.floor(Math.random()*Math.max(1,photos.length)));
   const [enlarged, setEnlarged] = React.useState(null); // 拡大表示中の番号
   const [busy, setBusy] = React.useState(false);
   const galleryRef = React.useRef(null);
   React.useEffect(()=>{
-    const l=getActorPhotos(name); setPhotos(l);
+    const l=personPhotos(name); setItems(l);
     setCur(Math.floor(Math.random()*Math.max(1,l.length))); setEnlarged(null);
   },[name]);
   const photo = photos[Math.min(cur, photos.length-1)] || null;
@@ -219,14 +250,18 @@ function ActorPhoto({ name }) {
     const added=[];
     for (const f of files) { const d=await readFile(f); if (d) added.push(await shrinkImage(d)); }
     setBusy(false);
-    const next=[...photos, ...added];
-    if (setActorPhotos(name, next)) { setPhotos(next); setCur(next.length-1); }
+    // 新しい写真は今の名前で保存する
+    const own=getActorPhotos(name);
+    if (setActorPhotos(name, [...own, ...added])) { const l=personPhotos(name); setItems(l); setCur(l.length-1); }
     else alert("写真を保存できませんでした（端末の保存容量がいっぱいです）。枚数を減らして試してください。");
   };
   const removeAt = i => {
     if (!window.confirm("この写真を削除しますか？")) return;
-    const next=photos.filter((_,j)=>j!==i);
-    setActorPhotos(name, next); setPhotos(next);
+    const it=items[i]; if (!it) return;
+    const rest=getActorPhotos(it.key); const at=rest.indexOf(it.src);
+    if (at>=0) rest.splice(at,1);
+    setActorPhotos(it.key, rest);
+    const next=personPhotos(name); setItems(next);
     setCur(c=>Math.max(0,Math.min(c,next.length-1)));
     if (!next.length) setEnlarged(null); else setEnlarged(Math.min(i,next.length-1));
   };
@@ -284,7 +319,7 @@ function ActorPhoto({ name }) {
 
 function collectActors(shows) {
   const s = new Set();
-  shows.forEach(show => (show.castTags||[]).forEach(n => n.trim() && s.add(n.trim())));
+  shows.forEach(show => (show.castTags||[]).forEach(n => n.trim() && s.add(actorKey(n.trim()))));
   return [...s].sort((a,b) => a.localeCompare(b, "ja"));
 }
 
@@ -334,7 +369,10 @@ function castNoteMatches(note, day, slot) {
   }
   return !parsedAny; // 読めない注記は対象として残す
 }
-function parseCastText(text) {
+// knownRoles：同じ演目の過去の記録にある役名。行の先頭がこれと一致したら役名として読む
+// （例：「カトウ　カイサー」を、前の役の2人目「カトウカイサー」と読まないように）
+function parseCastText(text, knownRoles=[]) {
+  const known = new Set((knownRoles||[]).filter(r=>r && !/\d+枠$/.test(r)));
   const entries=[]; let role=""; let ensemble=false; let heads=[];
   const lines = normalizeCastText(text).split("\n").map(l=>l.trim());
   for (const line of lines) {
@@ -352,10 +390,15 @@ function parseCastText(text) {
     // 1語だけの行：役名（注記なし）
     // 1語だけの行：役名（アンサンブルの後でも、ここから役の欄に戻る）
     if (toks.length===1 && !toks[0].note) { role=toks[0].word; ensemble=false; heads=[]; continue; }
+    // 先頭が過去の記録にある役名なら、その役の行（続く語は俳優名）
+    let roleTaken=false;
+    if (toks.length>=2 && !toks[0].note && known.has(toks[0].word)) {
+      role=toks[0].word; ensemble=false; heads=[]; toks=toks.slice(1); roleTaken=true;
+    }
     // 奇数語なら先頭は役名（例：エルサ 中原 詩乃）
     // 奇数語なら先頭は役名（例：ヤングエルサ 〇〇 〇〇）。区切り線はコピーで消えるので、
     // アンサンブルの後にこの形の行が来たら役の欄に戻る
-    if (toks.length%2===1 && !toks[0].note) { role=toks[0].word; ensemble=false; heads=[]; toks=toks.slice(1); }
+    if (!roleTaken && toks.length%2===1 && !toks[0].note) { role=toks[0].word; ensemble=false; heads=[]; toks=toks.slice(1); }
     // 2列のアンサンブル表は、行の中の k 人目を k 列目の見出しに割り当てる
     let k=0;
     const roleFor = ()=> ensemble&&heads.length>1 ? heads[Math.min(k,heads.length-1)] : role;
@@ -488,7 +531,8 @@ function CastImport({ form, allActors, pastSets, onAdd, onClose }) {
   const day = form.date ? Number(form.date.slice(8,10)) : null;
   const slot = showSlot(form.time);
   const plan = ensembleSlotPlan((pastSets||[]).filter(x=>x.id!==form.id));
-  const entries = text.trim() ? alignEnsembleSlots(parseCastText(text), plan) : [];
+  const knownRoles = [...new Set((pastSets||[]).flatMap(x=>x.roles||[]))];
+  const entries = text.trim() ? alignEnsembleSlots(parseCastText(text, knownRoles), plan) : [];
   const hasEns = entries.some(e=>e.head);
   const keyOf = (e,i)=>`${i}:${e.name}`;
   const isOn = (e,i)=> checked[keyOf(e,i)] ?? castNoteMatches(e.note, day, slot);
@@ -716,7 +760,7 @@ function ShowCard({ show, onEdit, onDelete, onActorClick, onDuplicate, onTitleCl
           </div>
           <div style={{fontSize:"12px",color:"#c0a050",marginTop:"2px",minWidth:0,
             whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>
-            {focusActor&&(show.castRoles||{})[focusActor]&&<span style={{color:"#e8c55a",fontWeight:"700",marginRight:"8px"}}>{show.castRoles[focusActor]}</span>}
+            {focusActor&&roleOfActor(show,focusActor)&&<span style={{color:"#e8c55a",fontWeight:"700",marginRight:"8px"}}>{roleOfActor(show,focusActor)}</span>}
             {show.date.replace(/-/g,"/")}{show.time?` ${show.time}`:""}
             {venue&&<span style={{color:"#b89660"}}>{"　"}{venue}</span>}
           </div>
@@ -753,7 +797,7 @@ function ShowCard({ show, onEdit, onDelete, onActorClick, onDuplicate, onTitleCl
           {focusActor ? (
             <span style={{fontSize:"13px",color:"#e8c55a",fontWeight:"700"}}>
               <span style={{fontSize:"10px",color:"#c09840",fontWeight:"400",marginRight:"4px"}}>役</span>
-              {(show.castRoles||{})[focusActor]||<span style={{color:"#a08858",fontWeight:"400"}}>未登録</span>}
+              {roleOfActor(show,focusActor)||<span style={{color:"#a08858",fontWeight:"400"}}>未登録</span>}
             </span>
           ) : (show.castTags||[]).map(name=>(
             <span key={name} onClick={e=>{e.stopPropagation();onActorClick&&onActorClick(name);}}
@@ -1368,7 +1412,7 @@ function RolePairStats({ shows, today, onShowClick }) {
     if (v) sel.push(v);
   });
   const n = sel.length;
-  const actorsOf = (s, role) => Object.entries(s.castRoles||{}).filter(([,r])=>r===role).map(([nm])=>nm);
+  const actorsOf = (s, role) => Object.entries(s.castRoles||{}).filter(([,r])=>r===role).map(([nm])=>actorKey(nm));
   const combos = {}; let missing = 0;
   ts.forEach(s=>{
     const lists = sel.map(r=>actorsOf(s,r));
@@ -1497,6 +1541,8 @@ function SettingsScreen({ shows, displayMode, onDisplayMode, onClose, onChanged,
   const [newGenre, setNewGenre] = useState("");
   const [aliasFrom, setAliasFrom] = useState("");
   const [aliasTo, setAliasTo] = useState("");
+  const [oldName, setOldName] = useState("");
+  const [newName, setNewName] = useState("");
   const gold="#e8c55a", dim="#a08858", line="#3a2e1e";
   // 演目は記録の多い順
   const titles = (()=>{ const c={}; shows.forEach(s=>{ if(s.title) c[s.title]=(c[s.title]||0)+1; }); return Object.entries(c).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],"ja")).map(([t,n])=>({t,n})); })();
@@ -1647,6 +1693,41 @@ function SettingsScreen({ shows, displayMode, onDisplayMode, onClose, onChanged,
             </div>
           </SetSub>
           <p style={{margin:"10px 0 0",fontSize:"12px",color:dim,lineHeight:1.6}}>一覧から外しても、今ある記録の劇場名・ジャンルは変わりません。</p>
+        </SetSection>
+
+        <SetSection title="役者の旧名" note="改名した役者の旧名を登録すると、記録は当時の名前のまま、観た回数・役者ページ・役の組合せ・写真では同じ人として扱います。">
+          {(()=>{
+            const m=actorAliasMap(); const rows=Object.entries(m).sort((a,b)=>a[1].localeCompare(b[1],"ja"));
+            const rawNames=[...new Set(shows.flatMap(s=>s.castTags||[]))].sort((a,b)=>a.localeCompare(b,"ja"));
+            const count=n=>shows.filter(s=>(s.castTags||[]).includes(n)).length;
+            const add=()=>{
+              const o=plainActorName(oldName.trim()), n=plainActorName(newName.trim());
+              if (!o||!n||o===n) return;
+              if (actorKey(n)===o) { alert(`「${n}」はすでに「${o}」の旧名として登録されています。`); return; }
+              updateSettings({actorAliases:{...m,[o]:n}}); setOldName(""); setNewName(""); refresh();
+            };
+            return (<>
+              {rows.length===0&&<div style={{fontSize:"12px",color:dim}}>登録された旧名はありません。</div>}
+              {rows.map(([o,n])=>(
+                <div key={o} style={{display:"flex",alignItems:"center",gap:"6px",fontSize:"13px",color:"#e8d090",padding:"4px 0",borderBottom:"1px solid #241a0c"}}>
+                  <span style={{flex:1,minWidth:0,overflowWrap:"anywhere"}}>{o}<span style={{color:dim,fontSize:"11px"}}>（{count(o)}件）</span></span>
+                  <span style={{color:dim}}>→</span>
+                  <span style={{flex:1,minWidth:0,overflowWrap:"anywhere"}}>{n}</span>
+                  <button onClick={()=>{ const x={...m}; delete x[o]; updateSettings({actorAliases:Object.keys(x).length?x:undefined}); refresh(); }}
+                    aria-label={`${o}の旧名の登録を外す`} style={{background:"none",border:"none",color:"#c09840",cursor:"pointer",fontSize:"12px",padding:"2px 6px"}}>✕</button>
+                </div>
+              ))}
+              <datalist id="actor-raw-names">{rawNames.map(n=><option key={n} value={n}/>)}</datalist>
+              <div style={{display:"grid",gridTemplateColumns:"minmax(0,1fr) auto minmax(0,1fr)",gap:"6px",alignItems:"center",marginTop:"8px"}}>
+                <input value={oldName} onChange={e=>setOldName(e.target.value)} placeholder="旧名（例：記録にある名前）" list="actor-raw-names" aria-label="旧名" style={input}/>
+                <span style={{color:dim}}>→</span>
+                <input value={newName} onChange={e=>setNewName(e.target.value)} placeholder="今の名前" list="actor-raw-names" aria-label="今の名前" style={input}/>
+              </div>
+              <div style={{display:"flex",justifyContent:"flex-end",marginTop:"6px"}}>
+                <button onClick={add} style={btn}>追加</button>
+              </div>
+            </>);
+          })()}
         </SetSection>
 
         <SetSection title="データ" note="記録・役者の写真・演目のアイコンと色・この設定を、まとめてファイルに保存・復元できます。">
@@ -1803,7 +1884,7 @@ function App() {
   const handleDuplicate = show => {
     setModal({...show,id:null,date:"",time:"",seatFloor:"",seatRow:"",seatBlock:"",seatNum:"",rating:0,memo:""});
   };
-  const selectActor = name => { setSelectedActor(name); setView("actor"); setActorSearch(""); };
+  const selectActor = name => { setSelectedActor(actorKey(name)); setView("actor"); setActorSearch(""); };
 
   const today = new Date(new Date().toDateString());
   const upcoming = shows.filter(s=>new Date(s.date)>=today).sort((a,b)=>new Date(a.date)-new Date(b.date));
@@ -1817,7 +1898,7 @@ function App() {
   const inMonth=shows.filter(s=>{const d=new Date(s.date);return d.getFullYear()===yr&&d.getMonth()===mo;});
 
   const actorData = selectedActor ? (()=>{
-    const all=shows.filter(s=>(s.castTags||[]).includes(selectedActor));
+    const all=shows.filter(s=>showHasActor(s,selectedActor));
     const pastS=all.filter(s=>new Date(s.date)<today);
     const upS=all.filter(s=>new Date(s.date)>=today);
     return {all:all.sort((a,b)=>new Date(b.date)-new Date(a.date)),pastS,upS};
@@ -1917,7 +1998,7 @@ function App() {
           const all=filtered(past);
           if (all.length===0) return empty("鑑賞済みの記録はありません","📖");
           const q=pastQuery.trim().toLowerCase().replace(/[\s　]+/g,"");
-          const hit=s=>!q||[s.title,showVenue(s),s.memo,...(s.castTags||[]),...Object.values(s.castRoles||{})]
+          const hit=s=>!q||[s.title,showVenue(s),s.memo,...(s.castTags||[]),...(s.castTags||[]).map(actorKey),...Object.values(s.castRoles||{})]
             .some(v=>v&&String(v).toLowerCase().replace(/[\s　]+/g,"").includes(q));
           const list=all.filter(hit);
           const years=[]; list.forEach(s=>{ const y=s.date.slice(0,4); const last=years[years.length-1]; if(last&&last.y===y) last.items.push(s); else years.push({y,items:[s]}); });
@@ -1964,7 +2045,7 @@ function App() {
                 {collectActors(shows).length===0?empty("公演に役者を登録するとここに表示されます","🎭"):(
                   <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:"4px"}}>
                     {collectActors(shows)
-                      .map(name=>({name,cnt:shows.filter(s=>(s.castTags||[]).includes(name)).length}))
+                      .map(name=>({name,cnt:shows.filter(s=>showHasActor(s,name)).length}))
                       .sort((a,b)=>b.cnt-a.cnt)
                       .filter(({name})=>!actorSearch||name.includes(actorSearch))
                       .map(({name,cnt})=>(
