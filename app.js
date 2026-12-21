@@ -23,7 +23,9 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
 var _React = React,
   useState = _React.useState,
   useEffect = _React.useEffect,
-  useMemo = _React.useMemo;
+  useMemo = _React.useMemo,
+  useRef = _React.useRef,
+  useLayoutEffect = _React.useLayoutEffect;
 var STORAGE_KEY = "theatre-calendar-shows-v2";
 var GENRES = ["ミュージカル", "演劇", "歌舞伎", "宝塚", "オペラ", "バレエ", "落語・演芸", "コンサート", "その他"];
 var SHIKI_NAMES = ["JR東日本四季劇場〔春〕", "JR東日本四季劇場〔秋〕", "電通四季劇場〔海〕", "有明四季劇場", "大阪四季劇場", "MTG名古屋四季劇場", "名古屋四季劇場", "自由劇場"];
@@ -3281,15 +3283,61 @@ function titleTheme(title) {
     return t.id === id;
   }) || defaultTitleTheme(title);
 }
-function ShowDetail(_ref37) {
-  var show = _ref37.show,
-    onClose = _ref37.onClose,
-    onEdit = _ref37.onEdit,
-    onDuplicate = _ref37.onDuplicate;
-  var _useState19 = useState(false),
+
+// 1行に収まらない短い文字（役名など）は、文字を小さくして全部見せる。
+// 最小サイズでも収まらないときだけ2行にする。
+function FitLine(_ref37) {
+  var text = _ref37.text,
+    _ref37$size = _ref37.size,
+    size = _ref37$size === void 0 ? 10 : _ref37$size,
+    _ref37$min = _ref37.min,
+    min = _ref37$min === void 0 ? 7 : _ref37$min,
+    style = _ref37.style;
+  var ref = useRef(null);
+  var _useState19 = useState(size),
     _useState20 = _slicedToArray(_useState19, 2),
-    menu = _useState20[0],
-    setMenu = _useState20[1];
+    fs = _useState20[0],
+    setFs = _useState20[1];
+  var _useState21 = useState(false),
+    _useState22 = _slicedToArray(_useState21, 2),
+    wrap = _useState22[0],
+    setWrap = _useState22[1];
+  useLayoutEffect(function () {
+    var el = ref.current;
+    if (!el) return;
+    el.style.fontSize = size + "px";
+    el.style.whiteSpace = "nowrap";
+    var w = el.clientWidth,
+      sw = el.scrollWidth;
+    if (!w || sw <= w) {
+      setFs(size);
+      setWrap(false);
+      return;
+    }
+    var next = Math.max(min, Math.floor(size * w / sw * 10) / 10);
+    el.style.fontSize = next + "px";
+    setFs(next);
+    setWrap(el.scrollWidth > el.clientWidth);
+  }, [text, size, min]);
+  return /*#__PURE__*/React.createElement("div", {
+    ref: ref,
+    style: _objectSpread(_objectSpread({}, style), {}, {
+      fontSize: fs + "px",
+      whiteSpace: wrap ? "normal" : "nowrap",
+      overflow: "hidden",
+      overflowWrap: "anywhere"
+    })
+  }, text);
+}
+function ShowDetail(_ref38) {
+  var show = _ref38.show,
+    onClose = _ref38.onClose,
+    onEdit = _ref38.onEdit,
+    onDuplicate = _ref38.onDuplicate;
+  var _useState23 = useState(false),
+    _useState24 = _slicedToArray(_useState23, 2),
+    menu = _useState24[0],
+    setMenu = _useState24[1];
   var venue = showVenue(show);
   var th = titleTheme(show.title);
   var roles = show.castRoles || {};
@@ -3507,10 +3555,10 @@ function ShowDetail(_ref37) {
     return exportToICS(show);
   }], ["📋 内容をコピー", function () {
     return copyShow(show);
-  }]].map(function (_ref38, i) {
-    var _ref39 = _slicedToArray(_ref38, 2),
-      l = _ref39[0],
-      fn = _ref39[1];
+  }]].map(function (_ref39, i) {
+    var _ref40 = _slicedToArray(_ref39, 2),
+      l = _ref40[0],
+      fn = _ref40[1];
     return /*#__PURE__*/React.createElement("button", {
       key: l,
       role: "menuitem",
@@ -3548,9 +3596,9 @@ function ShowDetail(_ref37) {
       gridTemplateColumns: "repeat(3,minmax(0,1fr))",
       columnGap: "10px"
     }
-  }, principals.map(function (_ref40) {
-    var n = _ref40.n,
-      r = _ref40.r;
+  }, principals.map(function (_ref41) {
+    var n = _ref41.n,
+      r = _ref41.r;
     return /*#__PURE__*/React.createElement("div", {
       key: n,
       style: {
@@ -3558,16 +3606,13 @@ function ShowDetail(_ref37) {
         borderBottom: "1px solid ".concat(th.rule),
         minWidth: 0
       }
-    }, /*#__PURE__*/React.createElement("div", {
+    }, /*#__PURE__*/React.createElement(FitLine, {
+      text: r,
       style: {
-        fontSize: "10px",
         color: dim,
-        lineHeight: 1.25,
-        whiteSpace: "nowrap",
-        overflow: "hidden",
-        textOverflow: "ellipsis"
+        lineHeight: 1.25
       }
-    }, r), /*#__PURE__*/React.createElement("div", {
+    }), /*#__PURE__*/React.createElement("div", {
       style: {
         fontSize: "14px",
         color: th.name,
@@ -3575,10 +3620,10 @@ function ShowDetail(_ref37) {
         overflowWrap: "anywhere"
       }
     }, n));
-  })), Object.entries(ens).map(function (_ref41) {
-    var _ref42 = _slicedToArray(_ref41, 2),
-      g = _ref42[0],
-      l = _ref42[1];
+  })), Object.entries(ens).map(function (_ref42) {
+    var _ref43 = _slicedToArray(_ref42, 2),
+      g = _ref43[0],
+      l = _ref43[1];
     return /*#__PURE__*/React.createElement("div", {
       key: g,
       style: {
@@ -3597,9 +3642,9 @@ function ShowDetail(_ref37) {
         gridTemplateColumns: "repeat(4,minmax(0,1fr))",
         gap: "0 6px"
       }
-    }, l.map(function (_ref43) {
-      var n = _ref43.n,
-        num = _ref43.num;
+    }, l.map(function (_ref44) {
+      var n = _ref44.n,
+        num = _ref44.num;
       return /*#__PURE__*/React.createElement("div", {
         key: n,
         style: {
@@ -3659,13 +3704,13 @@ function ShowDetail(_ref37) {
 
 // 演目詳細（表示専用）
 var ICON_PICKS = ["🎭", "🦁", "❄️", "🌹", "🐱", "👻", "🧞‍♂️", "🧙", "🎩", "🕊️", "🌳", "🤖", "👑", "🔔", "⚡", "🪶", "👒", "👭", "✝️", "🎷", "🌾", "⭐", "🎪", "🌙"];
-function TitleIconEditor(_ref44) {
-  var title = _ref44.title,
-    onDone = _ref44.onDone;
-  var _useState21 = useState(TITLE_ICONS[title] || ""),
-    _useState22 = _slicedToArray(_useState21, 2),
-    val = _useState22[0],
-    setVal = _useState22[1];
+function TitleIconEditor(_ref45) {
+  var title = _ref45.title,
+    onDone = _ref45.onDone;
+  var _useState25 = useState(TITLE_ICONS[title] || ""),
+    _useState26 = _slicedToArray(_useState25, 2),
+    val = _useState26[0],
+    setVal = _useState26[1];
   var save = function save(v) {
     var next = _objectSpread({}, TITLE_ICONS);
     var t = (v || "").trim();
@@ -3775,17 +3820,17 @@ function TitleIconEditor(_ref44) {
     }
   }, "\u9589\u3058\u308B")));
 }
-function TitleDetail(_ref45) {
-  var title = _ref45.title,
-    shows = _ref45.shows,
-    today = _ref45.today,
-    onClose = _ref45.onClose,
-    onShowClick = _ref45.onShowClick,
-    onIconChange = _ref45.onIconChange;
-  var _useState23 = useState(false),
-    _useState24 = _slicedToArray(_useState23, 2),
-    editIcon = _useState24[0],
-    setEditIcon = _useState24[1];
+function TitleDetail(_ref46) {
+  var title = _ref46.title,
+    shows = _ref46.shows,
+    today = _ref46.today,
+    onClose = _ref46.onClose,
+    onShowClick = _ref46.onShowClick,
+    onIconChange = _ref46.onIconChange;
+  var _useState27 = useState(false),
+    _useState28 = _slicedToArray(_useState27, 2),
+    editIcon = _useState28[0],
+    setEditIcon = _useState28[1];
   var isShow = function isShow(s) {
     return (s.eventType || "show") === "show" && s.title === title;
   };
@@ -3975,10 +4020,10 @@ function roleSortKey(r) {
   var m = r.match(/^(.*?)(\d+)枠$/); // アンサンブル（男性N枠・女性N枠）は役の後ろに番号順で並べる
   return m ? [1, m[1], Number(m[2])] : [0, "", 0];
 }
-function RolePairStats(_ref46) {
-  var shows = _ref46.shows,
-    today = _ref46.today,
-    onShowClick = _ref46.onShowClick;
+function RolePairStats(_ref47) {
+  var shows = _ref47.shows,
+    today = _ref47.today,
+    onShowClick = _ref47.onShowClick;
   var MAX_ROLES = 4;
   var past = shows.filter(function (s) {
     return (s.eventType || "show") === "show" && parseYMD(s.date) < today;
@@ -3995,18 +4040,18 @@ function RolePairStats(_ref46) {
       return s.title === a;
     }).length;
   });
-  var _useState25 = useState(titles[0] || ""),
-    _useState26 = _slicedToArray(_useState25, 2),
-    title = _useState26[0],
-    setTitle = _useState26[1];
-  var _useState27 = useState(["", ""]),
-    _useState28 = _slicedToArray(_useState27, 2),
-    picked = _useState28[0],
-    setPicked = _useState28[1]; // 選んだ役（2〜4つ）
-  var _useState29 = useState(null),
+  var _useState29 = useState(titles[0] || ""),
     _useState30 = _slicedToArray(_useState29, 2),
-    open = _useState30[0],
-    setOpen = _useState30[1];
+    title = _useState30[0],
+    setTitle = _useState30[1];
+  var _useState31 = useState(["", ""]),
+    _useState32 = _slicedToArray(_useState31, 2),
+    picked = _useState32[0],
+    setPicked = _useState32[1]; // 選んだ役（2〜4つ）
+  var _useState33 = useState(null),
+    _useState34 = _slicedToArray(_useState33, 2),
+    open = _useState34[0],
+    setOpen = _useState34[1];
   var t = titles.includes(title) ? title : titles[0] || "";
   var ts = withRoles.filter(function (s) {
     return s.title === t;
@@ -4047,13 +4092,13 @@ function RolePairStats(_ref46) {
   });
   var n = sel.length;
   var actorsOf = function actorsOf(s, role) {
-    return Object.entries(s.castRoles || {}).filter(function (_ref47) {
-      var _ref48 = _slicedToArray(_ref47, 2),
-        r = _ref48[1];
+    return Object.entries(s.castRoles || {}).filter(function (_ref48) {
+      var _ref49 = _slicedToArray(_ref48, 2),
+        r = _ref49[1];
       return r === role;
-    }).map(function (_ref49) {
-      var _ref50 = _slicedToArray(_ref49, 1),
-        nm = _ref50[0];
+    }).map(function (_ref50) {
+      var _ref51 = _slicedToArray(_ref50, 1),
+        nm = _ref51[0];
       return actorKey(nm);
     });
   };
@@ -4350,10 +4395,10 @@ var SET_BTN = {
   padding: "6px 12px",
   borderRadius: "4px"
 };
-var SetSection = function SetSection(_ref51) {
-  var title = _ref51.title,
-    note = _ref51.note,
-    children = _ref51.children;
+var SetSection = function SetSection(_ref52) {
+  var title = _ref52.title,
+    note = _ref52.note,
+    children = _ref52.children;
   return /*#__PURE__*/React.createElement("section", {
     style: {
       marginTop: "22px"
@@ -4383,11 +4428,11 @@ var SetSection = function SetSection(_ref51) {
     }
   }, note), children);
 };
-var SetSub = function SetSub(_ref52) {
-  var label = _ref52.label,
-    onReset = _ref52.onReset,
-    resetShown = _ref52.resetShown,
-    children = _ref52.children;
+var SetSub = function SetSub(_ref53) {
+  var label = _ref53.label,
+    onReset = _ref53.onReset,
+    resetShown = _ref53.resetShown,
+    children = _ref53.children;
   return /*#__PURE__*/React.createElement("div", {
     style: {
       marginTop: "14px"
@@ -4412,10 +4457,10 @@ var SetSub = function SetSub(_ref52) {
     })
   }, "\u521D\u671F\u5024\u306B\u623B\u3059")), children);
 };
-var SetChip = function SetChip(_ref53) {
-  var children = _ref53.children,
-    onRemove = _ref53.onRemove,
-    label = _ref53.label;
+var SetChip = function SetChip(_ref54) {
+  var children = _ref54.children,
+    onRemove = _ref54.onRemove,
+    label = _ref54.label;
   return /*#__PURE__*/React.createElement("span", {
     style: {
       display: "inline-flex",
@@ -4445,61 +4490,61 @@ var SetChip = function SetChip(_ref53) {
     }
   }, "\u2715"));
 };
-function SettingsScreen(_ref54) {
-  var shows = _ref54.shows,
-    displayMode = _ref54.displayMode,
-    onDisplayMode = _ref54.onDisplayMode,
-    onClose = _ref54.onClose,
-    onChanged = _ref54.onChanged,
-    onVenueAliasesChanged = _ref54.onVenueAliasesChanged,
-    onBackup = _ref54.onBackup,
-    onRestore = _ref54.onRestore,
-    onPaste = _ref54.onPaste;
-  var _useState31 = useState(0),
-    _useState32 = _slicedToArray(_useState31, 2),
-    bump = _useState32[1];
+function SettingsScreen(_ref55) {
+  var shows = _ref55.shows,
+    displayMode = _ref55.displayMode,
+    onDisplayMode = _ref55.onDisplayMode,
+    onClose = _ref55.onClose,
+    onChanged = _ref55.onChanged,
+    onVenueAliasesChanged = _ref55.onVenueAliasesChanged,
+    onBackup = _ref55.onBackup,
+    onRestore = _ref55.onRestore,
+    onPaste = _ref55.onPaste;
+  var _useState35 = useState(0),
+    _useState36 = _slicedToArray(_useState35, 2),
+    bump = _useState36[1];
   var refresh = function refresh() {
     bump(function (v) {
       return v + 1;
     });
     onChanged && onChanged();
   };
-  var _useState33 = useState(null),
-    _useState34 = _slicedToArray(_useState33, 2),
-    openTitle = _useState34[0],
-    setOpenTitle = _useState34[1];
-  var _useState35 = useState(false),
-    _useState36 = _slicedToArray(_useState35, 2),
-    allTitles = _useState36[0],
-    setAllTitles = _useState36[1];
-  var _useState37 = useState(""),
+  var _useState37 = useState(null),
     _useState38 = _slicedToArray(_useState37, 2),
-    iconText = _useState38[0],
-    setIconText = _useState38[1];
-  var _useState39 = useState(""),
+    openTitle = _useState38[0],
+    setOpenTitle = _useState38[1];
+  var _useState39 = useState(false),
     _useState40 = _slicedToArray(_useState39, 2),
-    newVenue = _useState40[0],
-    setNewVenue = _useState40[1];
+    allTitles = _useState40[0],
+    setAllTitles = _useState40[1];
   var _useState41 = useState(""),
     _useState42 = _slicedToArray(_useState41, 2),
-    newGenre = _useState42[0],
-    setNewGenre = _useState42[1];
+    iconText = _useState42[0],
+    setIconText = _useState42[1];
   var _useState43 = useState(""),
     _useState44 = _slicedToArray(_useState43, 2),
-    aliasFrom = _useState44[0],
-    setAliasFrom = _useState44[1];
+    newVenue = _useState44[0],
+    setNewVenue = _useState44[1];
   var _useState45 = useState(""),
     _useState46 = _slicedToArray(_useState45, 2),
-    aliasTo = _useState46[0],
-    setAliasTo = _useState46[1];
+    newGenre = _useState46[0],
+    setNewGenre = _useState46[1];
   var _useState47 = useState(""),
     _useState48 = _slicedToArray(_useState47, 2),
-    oldName = _useState48[0],
-    setOldName = _useState48[1];
+    aliasFrom = _useState48[0],
+    setAliasFrom = _useState48[1];
   var _useState49 = useState(""),
     _useState50 = _slicedToArray(_useState49, 2),
-    newName = _useState50[0],
-    setNewName = _useState50[1];
+    aliasTo = _useState50[0],
+    setAliasTo = _useState50[1];
+  var _useState51 = useState(""),
+    _useState52 = _slicedToArray(_useState51, 2),
+    oldName = _useState52[0],
+    setOldName = _useState52[1];
+  var _useState53 = useState(""),
+    _useState54 = _slicedToArray(_useState53, 2),
+    newName = _useState54[0],
+    setNewName = _useState54[1];
   var gold = "#e8c55a",
     dim = "#a08858",
     line = "#3a2e1e";
@@ -4511,10 +4556,10 @@ function SettingsScreen(_ref54) {
     });
     return Object.entries(c).sort(function (a, b) {
       return b[1] - a[1] || a[0].localeCompare(b[0], "ja");
-    }).map(function (_ref55) {
-      var _ref56 = _slicedToArray(_ref55, 2),
-        t = _ref56[0],
-        n = _ref56[1];
+    }).map(function (_ref56) {
+      var _ref57 = _slicedToArray(_ref56, 2),
+        t = _ref57[0],
+        n = _ref57[1];
       return {
         t: t,
         n: n
@@ -4648,9 +4693,9 @@ function SettingsScreen(_ref54) {
       fontSize: "13px",
       color: dim
     }
-  }, "\u307E\u3060\u8A18\u9332\u304C\u3042\u308A\u307E\u305B\u3093\u3002"), (allTitles ? titles : titles.slice(0, 8)).map(function (_ref57) {
-    var t = _ref57.t,
-      n = _ref57.n;
+  }, "\u307E\u3060\u8A18\u9332\u304C\u3042\u308A\u307E\u305B\u3093\u3002"), (allTitles ? titles : titles.slice(0, 8)).map(function (_ref58) {
+    var t = _ref58.t,
+      n = _ref58.n;
     var th = titleTheme(t);
     var open = openTitle === t;
     var colorId = (SETTINGS.titleColors || {})[t];
@@ -4859,10 +4904,10 @@ function SettingsScreen(_ref54) {
       borderRadius: "6px",
       overflow: "hidden"
     }
-  }, [["list", "☰ リスト"], ["card", "⊞ カード"]].map(function (_ref58) {
-    var _ref59 = _slicedToArray(_ref58, 2),
-      m = _ref59[0],
-      l = _ref59[1];
+  }, [["list", "☰ リスト"], ["card", "⊞ カード"]].map(function (_ref59) {
+    var _ref60 = _slicedToArray(_ref59, 2),
+      m = _ref60[0],
+      l = _ref60[1];
     return /*#__PURE__*/React.createElement("button", {
       key: m,
       onClick: function onClick() {
@@ -4946,10 +4991,10 @@ function SettingsScreen(_ref54) {
       fontSize: "12px",
       color: dim
     }
-  }, "\u8A00\u3044\u63DB\u3048\u306F\u3042\u308A\u307E\u305B\u3093\u3002"), aliases.map(function (_ref60) {
-    var _ref61 = _slicedToArray(_ref60, 2),
-      a = _ref61[0],
-      b = _ref61[1];
+  }, "\u8A00\u3044\u63DB\u3048\u306F\u3042\u308A\u307E\u305B\u3093\u3002"), aliases.map(function (_ref61) {
+    var _ref62 = _slicedToArray(_ref61, 2),
+      a = _ref62[0],
+      b = _ref62[1];
     return /*#__PURE__*/React.createElement("div", {
       key: a,
       style: {
@@ -5122,10 +5167,10 @@ function SettingsScreen(_ref54) {
         fontSize: "12px",
         color: dim
       }
-    }, "\u767B\u9332\u3055\u308C\u305F\u65E7\u540D\u306F\u3042\u308A\u307E\u305B\u3093\u3002"), rows.map(function (_ref62) {
-      var _ref63 = _slicedToArray(_ref62, 2),
-        o = _ref63[0],
-        n = _ref63[1];
+    }, "\u767B\u9332\u3055\u308C\u305F\u65E7\u540D\u306F\u3042\u308A\u307E\u305B\u3093\u3002"), rows.map(function (_ref63) {
+      var _ref64 = _slicedToArray(_ref63, 2),
+        o = _ref64[0],
+        n = _ref64[1];
       return /*#__PURE__*/React.createElement("div", {
         key: o,
         style: {
@@ -5280,42 +5325,42 @@ function SettingsScreen(_ref54) {
   }, "\u3053\u306E\u7AEF\u672B\u3067\u4F7F\u3063\u3066\u3044\u308B\u5BB9\u91CF\uFF1A\u7D04", usage >= 1024 ? "".concat((usage / 1024).toFixed(1), "MB") : "".concat(usage, "KB"), "\uFF08\u30D6\u30E9\u30A6\u30B6\u306E\u4E0A\u9650\u306F\u304A\u3088\u305D5MB\uFF09"))));
 }
 function App() {
-  var _useState51 = useState([]),
-    _useState52 = _slicedToArray(_useState51, 2),
-    shows = _useState52[0],
-    setShows = _useState52[1];
-  var _useState53 = useState("upcoming"),
-    _useState54 = _slicedToArray(_useState53, 2),
-    view = _useState54[0],
-    setView = _useState54[1];
-  var _useState55 = useState(null),
+  var _useState55 = useState([]),
     _useState56 = _slicedToArray(_useState55, 2),
-    modal = _useState56[0],
-    setModal = _useState56[1];
-  var _useState57 = useState("全て"),
+    shows = _useState56[0],
+    setShows = _useState56[1];
+  var _useState57 = useState("upcoming"),
     _useState58 = _slicedToArray(_useState57, 2),
-    filter = _useState58[0],
-    setFilter = _useState58[1];
-  var _useState59 = useState(new Date()),
+    view = _useState58[0],
+    setView = _useState58[1];
+  var _useState59 = useState(null),
     _useState60 = _slicedToArray(_useState59, 2),
-    calMonth = _useState60[0],
-    setCalMonth = _useState60[1];
-  var _useState61 = useState(""),
+    modal = _useState60[0],
+    setModal = _useState60[1];
+  var _useState61 = useState("全て"),
     _useState62 = _slicedToArray(_useState61, 2),
-    pastQuery = _useState62[0],
-    setPastQuery = _useState62[1];
-  var _useState63 = useState(null),
+    filter = _useState62[0],
+    setFilter = _useState62[1];
+  var _useState63 = useState(new Date()),
     _useState64 = _slicedToArray(_useState63, 2),
-    calDay = _useState64[0],
-    setCalDay = _useState64[1];
-  var _useState65 = useState(null),
+    calMonth = _useState64[0],
+    setCalMonth = _useState64[1];
+  var _useState65 = useState(""),
     _useState66 = _slicedToArray(_useState65, 2),
-    selectedActor = _useState66[0],
-    setSelectedActor = _useState66[1];
-  var _useState67 = useState(SETTINGS.displayMode === "card" ? "card" : "list"),
+    pastQuery = _useState66[0],
+    setPastQuery = _useState66[1];
+  var _useState67 = useState(null),
     _useState68 = _slicedToArray(_useState67, 2),
-    displayMode = _useState68[0],
-    setDisplayModeState = _useState68[1];
+    calDay = _useState68[0],
+    setCalDay = _useState68[1];
+  var _useState69 = useState(null),
+    _useState70 = _slicedToArray(_useState69, 2),
+    selectedActor = _useState70[0],
+    setSelectedActor = _useState70[1];
+  var _useState71 = useState(SETTINGS.displayMode === "card" ? "card" : "list"),
+    _useState72 = _slicedToArray(_useState71, 2),
+    displayMode = _useState72[0],
+    setDisplayModeState = _useState72[1];
   // 一覧の表示（リスト／カード）は設定に覚えておく
   var setDisplayMode = function setDisplayMode(m) {
     setDisplayModeState(m);
@@ -5323,52 +5368,52 @@ function App() {
       displayMode: m
     });
   };
-  var _useState69 = useState(false),
-    _useState70 = _slicedToArray(_useState69, 2),
-    settingsOpen = _useState70[0],
-    setSettingsOpen = _useState70[1];
-  var _useState71 = useState(0),
-    _useState72 = _slicedToArray(_useState71, 2),
-    backupTick = _useState72[0],
-    setBackupTick = _useState72[1];
-  var _useState73 = useState(0),
+  var _useState73 = useState(false),
     _useState74 = _slicedToArray(_useState73, 2),
-    setSettingsVersion = _useState74[1];
-  var _useState75 = useState(false),
+    settingsOpen = _useState74[0],
+    setSettingsOpen = _useState74[1];
+  var _useState75 = useState(0),
     _useState76 = _slicedToArray(_useState75, 2),
-    pasteOpen = _useState76[0],
-    setPasteOpen = _useState76[1];
+    backupTick = _useState76[0],
+    setBackupTick = _useState76[1];
   var _useState77 = useState(0),
     _useState78 = _slicedToArray(_useState77, 2),
-    photoVersion = _useState78[0],
-    setPhotoVersion = _useState78[1];
-  var _useState79 = useState(""),
+    setSettingsVersion = _useState78[1];
+  var _useState79 = useState(false),
     _useState80 = _slicedToArray(_useState79, 2),
-    pasteText = _useState80[0],
-    setPasteText = _useState80[1];
-  var _useState81 = useState("title"),
+    pasteOpen = _useState80[0],
+    setPasteOpen = _useState80[1];
+  var _useState81 = useState(0),
     _useState82 = _slicedToArray(_useState81, 2),
-    statsTab = _useState82[0],
-    setStatsTab = _useState82[1];
+    photoVersion = _useState82[0],
+    setPhotoVersion = _useState82[1];
   var _useState83 = useState(""),
     _useState84 = _slicedToArray(_useState83, 2),
-    actorSearch = _useState84[0],
-    setActorSearch = _useState84[1];
-  var _useState85 = useState(null),
+    pasteText = _useState84[0],
+    setPasteText = _useState84[1];
+  var _useState85 = useState("title"),
     _useState86 = _slicedToArray(_useState85, 2),
-    openTitle = _useState86[0],
-    setOpenTitle = _useState86[1];
-  var _useState87 = useState(null),
+    statsTab = _useState86[0],
+    setStatsTab = _useState86[1];
+  var _useState87 = useState(""),
     _useState88 = _slicedToArray(_useState87, 2),
-    detailTitle = _useState88[0],
-    setDetailTitle = _useState88[1];
+    actorSearch = _useState88[0],
+    setActorSearch = _useState88[1];
   var _useState89 = useState(null),
     _useState90 = _slicedToArray(_useState89, 2),
-    detailShow = _useState90[0],
-    setDetailShow = _useState90[1];
-  var _useState91 = useState(0),
+    openTitle = _useState90[0],
+    setOpenTitle = _useState90[1];
+  var _useState91 = useState(null),
     _useState92 = _slicedToArray(_useState91, 2),
-    setIconVersion = _useState92[1];
+    detailTitle = _useState92[0],
+    setDetailTitle = _useState92[1];
+  var _useState93 = useState(null),
+    _useState94 = _slicedToArray(_useState93, 2),
+    detailShow = _useState94[0],
+    setDetailShow = _useState94[1];
+  var _useState95 = useState(0),
+    _useState96 = _slicedToArray(_useState95, 2),
+    setIconVersion = _useState96[1];
 
   // 画面の上に重ねる画面（登録・詳細など）を開いている間は、後ろのページをスクロールさせない
   var overlayOpen = !!(modal || detailTitle || detailShow || pasteOpen || settingsOpen);
@@ -5763,10 +5808,10 @@ function App() {
       gap: "4px",
       paddingBottom: "10px"
     }
-  }, [["upcoming", "予定"], ["past", "鑑賞済"], ["runs", "演目"], ["calendar", "暦"], ["actor", "役者"], ["stats", "統計"]].map(function (_ref64) {
-    var _ref65 = _slicedToArray(_ref64, 2),
-      k = _ref65[0],
-      l = _ref65[1];
+  }, [["upcoming", "予定"], ["past", "鑑賞済"], ["runs", "演目"], ["calendar", "暦"], ["actor", "役者"], ["stats", "統計"]].map(function (_ref65) {
+    var _ref66 = _slicedToArray(_ref65, 2),
+      k = _ref66[0],
+      l = _ref66[1];
     return /*#__PURE__*/React.createElement("button", {
       key: k,
       onClick: function onClick() {
@@ -5818,10 +5863,10 @@ function App() {
       display: "flex",
       gap: "4px"
     }
-  }, [["list", "☰"], ["card", "⊞"]].map(function (_ref66) {
-    var _ref67 = _slicedToArray(_ref66, 2),
-      m = _ref67[0],
-      icon = _ref67[1];
+  }, [["list", "☰"], ["card", "⊞"]].map(function (_ref67) {
+    var _ref68 = _slicedToArray(_ref67, 2),
+      m = _ref68[0],
+      icon = _ref68[1];
     return /*#__PURE__*/React.createElement("button", {
       key: m,
       onClick: function onClick() {
@@ -5947,9 +5992,9 @@ function App() {
         color: "#b08838",
         margin: "0 0 8px"
       }
-    }, list.length, "\u4EF6 \u898B\u3064\u304B\u308A\u307E\u3057\u305F"), list.length === 0 ? empty("見つかりませんでした", "🔍") : years.map(function (_ref68) {
-      var y = _ref68.y,
-        items = _ref68.items;
+    }, list.length, "\u4EF6 \u898B\u3064\u304B\u308A\u307E\u3057\u305F"), list.length === 0 ? empty("見つかりませんでした", "🔍") : years.map(function (_ref69) {
+      var y = _ref69.y,
+        items = _ref69.items;
       return /*#__PURE__*/React.createElement("div", {
         key: y,
         style: {
@@ -6029,12 +6074,12 @@ function App() {
     };
   }).sort(function (a, b) {
     return b.cnt - a.cnt;
-  }).filter(function (_ref69) {
-    var name = _ref69.name;
+  }).filter(function (_ref70) {
+    var name = _ref70.name;
     return !actorSearch || name.includes(actorSearch);
-  }).map(function (_ref70) {
-    var name = _ref70.name,
-      cnt = _ref70.cnt;
+  }).map(function (_ref71) {
+    var name = _ref71.name,
+      cnt = _ref71.cnt;
     return /*#__PURE__*/React.createElement("button", {
       key: name,
       onClick: function onClick() {
@@ -6153,10 +6198,10 @@ function App() {
       }
     }, Object.entries(by).sort(function (a, b) {
       return b[1] - a[1];
-    }).map(function (_ref71) {
-      var _ref72 = _slicedToArray(_ref71, 2),
-        t = _ref72[0],
-        n = _ref72[1];
+    }).map(function (_ref72) {
+      var _ref73 = _slicedToArray(_ref72, 2),
+        t = _ref73[0],
+        n = _ref73[1];
       return /*#__PURE__*/React.createElement("span", {
         key: t,
         title: t,
@@ -6177,10 +6222,10 @@ function App() {
       gap: "4px",
       flexShrink: 0
     }
-  }, [["list", "☰"], ["card", "⊞"]].map(function (_ref73) {
-    var _ref74 = _slicedToArray(_ref73, 2),
-      m = _ref74[0],
-      icon = _ref74[1];
+  }, [["list", "☰"], ["card", "⊞"]].map(function (_ref74) {
+    var _ref75 = _slicedToArray(_ref74, 2),
+      m = _ref75[0],
+      icon = _ref75[1];
     return /*#__PURE__*/React.createElement("button", {
       key: m,
       onClick: function onClick() {
@@ -6449,10 +6494,10 @@ function App() {
         gap: "4px",
         marginBottom: "16px"
       }
-    }, [["title", "演目別"], ["year", "年別"], ["pair", "役の組合せ"]].map(function (_ref75) {
-      var _ref76 = _slicedToArray(_ref75, 2),
-        k = _ref76[0],
-        l = _ref76[1];
+    }, [["title", "演目別"], ["year", "年別"], ["pair", "役の組合せ"]].map(function (_ref76) {
+      var _ref77 = _slicedToArray(_ref76, 2),
+        k = _ref77[0],
+        l = _ref77[1];
       return /*#__PURE__*/React.createElement("button", {
         key: k,
         onClick: function onClick() {
@@ -6465,10 +6510,10 @@ function App() {
         display: "grid",
         gap: "4px"
       }
-    }, titleStats.map(function (_ref77) {
-      var _ref78 = _slicedToArray(_ref77, 2),
-        title = _ref78[0],
-        stat = _ref78[1];
+    }, titleStats.map(function (_ref78) {
+      var _ref79 = _slicedToArray(_ref78, 2),
+        title = _ref79[0],
+        stat = _ref79[1];
       var isOpen = openTitle === title;
       var list = isOpen ? pastOnly.filter(function (s) {
         return s.title === title;
@@ -6850,10 +6895,10 @@ function App() {
           by.__all.add(r);
         });
       });
-      return Object.fromEntries(Object.entries(by).map(function (_ref79) {
-        var _ref80 = _slicedToArray(_ref79, 2),
-          k = _ref80[0],
-          v = _ref80[1];
+      return Object.fromEntries(Object.entries(by).map(function (_ref80) {
+        var _ref81 = _slicedToArray(_ref80, 2),
+          k = _ref81[0],
+          v = _ref81[1];
         return [k, _toConsumableArray(v)];
       }));
     }(),
