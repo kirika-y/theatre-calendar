@@ -1,4 +1,4 @@
-const { useState, useEffect, useMemo } = React;
+const { useState, useEffect, useMemo, useRef, useLayoutEffect } = React;
 
 const STORAGE_KEY = "theatre-calendar-shows-v2";
 const GENRES = ["ミュージカル","演劇","歌舞伎","宝塚","オペラ","バレエ","落語・演芸","コンサート","その他"];
@@ -1187,6 +1187,24 @@ function titleTheme(title) {
   return (id && THEME_PALETTES.find(t=>t.id===id)) || defaultTitleTheme(title);
 }
 
+// 1行に収まらない短い文字（役名など）は、文字を小さくして全部見せる。
+// 最小サイズでも収まらないときだけ2行にする。
+function FitLine({ text, size=10, min=7, style }) {
+  const ref=useRef(null);
+  const [fs,setFs]=useState(size);
+  const [wrap,setWrap]=useState(false);
+  useLayoutEffect(()=>{
+    const el=ref.current; if (!el) return;
+    el.style.fontSize=size+"px"; el.style.whiteSpace="nowrap";
+    const w=el.clientWidth, sw=el.scrollWidth;
+    if (!w || sw<=w) { setFs(size); setWrap(false); return; }
+    const next=Math.max(min, Math.floor(size*w/sw*10)/10);
+    el.style.fontSize=next+"px";
+    setFs(next); setWrap(el.scrollWidth>el.clientWidth);
+  },[text,size,min]);
+  return <div ref={ref} style={{...style,fontSize:fs+"px",whiteSpace:wrap?"normal":"nowrap",overflow:"hidden",overflowWrap:"anywhere"}}>{text}</div>;
+}
+
 function ShowDetail({ show, onClose, onEdit, onDuplicate }) {
   const [menu, setMenu] = useState(false);
   const venue=showVenue(show);
@@ -1259,7 +1277,7 @@ function ShowDetail({ show, onClose, onEdit, onDuplicate }) {
             {principals.length>0&&<div style={{display:"grid",gridTemplateColumns:"repeat(3,minmax(0,1fr))",columnGap:"10px"}}>
               {principals.map(({n,r})=>(
                 <div key={n} style={{padding:"3px 0",borderBottom:`1px solid ${th.rule}`,minWidth:0}}>
-                  <div style={{fontSize:"10px",color:dim,lineHeight:1.25,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{r}</div>
+                  <FitLine text={r} style={{color:dim,lineHeight:1.25}}/>
                   <div style={{fontSize:"14px",color:th.name,lineHeight:1.35,overflowWrap:"anywhere"}}>{n}</div>
                 </div>
               ))}
