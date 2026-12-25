@@ -2,24 +2,24 @@
 
 function _regenerator() { /*! regenerator-runtime -- Copyright (c) 2014-present, Facebook, Inc. -- license (MIT): https://github.com/babel/babel/blob/main/packages/babel-helpers/LICENSE */ var e, t, r = "function" == typeof Symbol ? Symbol : {}, n = r.iterator || "@@iterator", o = r.toStringTag || "@@toStringTag"; function i(r, n, o, i) { var c = n && n.prototype instanceof Generator ? n : Generator, u = Object.create(c.prototype); return _regeneratorDefine2(u, "_invoke", function (r, n, o) { var i, c, u, f = 0, p = o || [], y = !1, G = { p: 0, n: 0, v: e, a: d, f: d.bind(e, 4), d: function d(t, r) { return i = t, c = 0, u = e, G.n = r, a; } }; function d(r, n) { for (c = r, u = n, t = 0; !y && f && !o && t < p.length; t++) { var o, i = p[t], d = G.p, l = i[2]; r > 3 ? (o = l === n) && (u = i[(c = i[4]) ? 5 : (c = 3, 3)], i[4] = i[5] = e) : i[0] <= d && ((o = r < 2 && d < i[1]) ? (c = 0, G.v = n, G.n = i[1]) : d < l && (o = r < 3 || i[0] > n || n > l) && (i[4] = r, i[5] = n, G.n = l, c = 0)); } if (o || r > 1) return a; throw y = !0, n; } return function (o, p, l) { if (f > 1) throw TypeError("Generator is already running"); for (y && 1 === p && d(p, l), c = p, u = l; (t = c < 2 ? e : u) || !y;) { i || (c ? (c > 1 && (G.n = c < 3 ? -1 : u), d(c, u)) : G.v = u); try { if (f = 2, i) { if (c || (o = "next"), t = i[o]) { if (!(t = t.call(i, u))) throw TypeError("iterator result is not an object"); if (!t.done) return t; u = t.value, c < 2 && (c = 0); } else 1 === c && (t = i["return"]) && t.call(i), c < 2 && (u = TypeError("The iterator does not provide a '" + o + "' method"), c = 1); i = e; } else if ((t = (y = G.n < 0) ? u : r.call(n, G)) !== a) break; } catch (t) { i = e, c = 1, u = t; } finally { f = 1; } } return { value: t, done: y }; }; }(r, o, i), !0), u; } var a = {}; function Generator() {} function GeneratorFunction() {} function GeneratorFunctionPrototype() {} t = Object.getPrototypeOf; var c = [][n] ? t(t([][n]())) : (_regeneratorDefine2(t = {}, n, function () { return this; }), t), u = GeneratorFunctionPrototype.prototype = Generator.prototype = Object.create(c); function f(e) { return Object.setPrototypeOf ? Object.setPrototypeOf(e, GeneratorFunctionPrototype) : (e.__proto__ = GeneratorFunctionPrototype, _regeneratorDefine2(e, o, "GeneratorFunction")), e.prototype = Object.create(u), e; } return GeneratorFunction.prototype = GeneratorFunctionPrototype, _regeneratorDefine2(u, "constructor", GeneratorFunctionPrototype), _regeneratorDefine2(GeneratorFunctionPrototype, "constructor", GeneratorFunction), GeneratorFunction.displayName = "GeneratorFunction", _regeneratorDefine2(GeneratorFunctionPrototype, o, "GeneratorFunction"), _regeneratorDefine2(u), _regeneratorDefine2(u, o, "Generator"), _regeneratorDefine2(u, n, function () { return this; }), _regeneratorDefine2(u, "toString", function () { return "[object Generator]"; }), (_regenerator = function _regenerator() { return { w: i, m: f }; })(); }
 function _regeneratorDefine2(e, r, n, t) { var i = Object.defineProperty; try { i({}, "", {}); } catch (e) { i = 0; } _regeneratorDefine2 = function _regeneratorDefine(e, r, n, t) { function o(r, n) { _regeneratorDefine2(e, r, function (e) { return this._invoke(r, n, e); }); } r ? i ? i(e, r, { value: n, enumerable: !t, configurable: !t, writable: !t }) : e[r] = n : (o("next", 0), o("throw", 1), o("return", 2)); }, _regeneratorDefine2(e, r, n, t); }
-function _createForOfIteratorHelper(r, t) { var e = "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (!e) { if (Array.isArray(r) || (e = _unsupportedIterableToArray(r)) || t && r && "number" == typeof r.length) { e && (r = e); var _n2 = 0, F = function F() {}; return { s: F, n: function n() { return _n2 >= r.length ? { done: !0 } : { done: !1, value: r[_n2++] }; }, e: function e(r) { throw r; }, f: F }; } throw new TypeError("Invalid attempt to iterate non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); } var o, a = !0, i = !1; return { s: function s() { e = e.call(r); }, n: function n() { var r = e.next(); return a = r.done, r; }, e: function e(r) { i = !0, o = r; }, f: function f() { try { if (!a) { var r = e["return"]; if (null != r && (r = r.call(e), Object(r) !== r)) throw TypeError("iterator result is not an object"); } } finally { if (i) throw o; } } }; }
 function asyncGeneratorStep(n, t, e, r, o, a, c) { try { var i = n[a](c), u = i.value; } catch (n) { return void e(n); } i.done ? t(u) : Promise.resolve(u).then(r, o); }
 function _asyncToGenerator(n) { return function () { var t = this, e = arguments; return new Promise(function (r, o) { var a = n.apply(t, e); function _next(n) { asyncGeneratorStep(a, r, o, _next, _throw, "next", n); } function _throw(n) { asyncGeneratorStep(a, r, o, _next, _throw, "throw", n); } _next(void 0); }); }; }
-function _slicedToArray(r, e) { return _iterableToArrayLimit(r, e) || _unsupportedIterableToArray(r, e) || _nonIterableRest(); }
-function _nonIterableRest() { throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
-function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (Array.isArray(r) && (null == t || t === ("undefined" != typeof Symbol && [][Symbol.iterator]) || t === []["@@iterator"])) return r; if (null != t) { var e, n, i, a, o = [], u = !0, f = !1; try { if (i = (t = t.call(r)).next, 0 === l) { if (Object(t) !== t) return; u = !1; } else for (; !(u = (e = i.call(t)).done) && (o.push(e.value), o.length !== l); u = !0); } catch (r) { f = !0, n = r; } finally { try { if (!u && null != (a = t["return"]) && (a = a.call(t), Object(a) !== a)) return; } finally { if (f) throw n; } } return o; } }
 function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
 function _callSpread(a, e, l) { return a.apply(e, l); }
 function _toConsumableArray(r) { var a = _iterableToArray(r); return a === r ? _arrayLikeToArray(r) : a || _unsupportedIterableToArray(r) || _nonIterableSpread(); }
 function _nonIterableSpread() { throw new TypeError("Invalid attempt to spread non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
-function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return _arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0; } }
 function _iterableToArray(r) { var e = "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (Array.isArray(r) && (null == e || e === ("undefined" != typeof Symbol && [][Symbol.iterator]) || e === []["@@iterator"])) return r; if (null != e) { for (var t, o = [], a = e.call(r); !(t = a.next()).done;) o.push(t.value); return o; } }
-function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
 function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
 function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
 function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
 function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
 function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof t || !t) return t; for (var i, o, r = _toPrimitive.call, n = "undefined" != typeof Symbol && null != (i = t[Symbol.toPrimitive]), f = n ? 1 : 2; f--;) if ((n || "function" == typeof (i = "string" === e == !f ? t.valueOf : t.toString)) && ("object" != _typeof(o = n ? r.call(i, t, e || "default") : r.call(i, t)) && "function" != typeof o || !o)) return o; throw new TypeError(n ? "@@toPrimitive must return a primitive value." : "Cannot convert object to primitive value"); }
+function _slicedToArray(r, e) { return _iterableToArrayLimit(r, e) || _unsupportedIterableToArray(r, e) || _nonIterableRest(); }
+function _nonIterableRest() { throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
+function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (Array.isArray(r) && (null == t || t === ("undefined" != typeof Symbol && [][Symbol.iterator]) || t === []["@@iterator"])) return r; if (null != t) { var e, n, i, a, o = [], u = !0, f = !1; try { if (i = (t = t.call(r)).next, 0 === l) { if (Object(t) !== t) return; u = !1; } else for (; !(u = (e = i.call(t)).done) && (o.push(e.value), o.length !== l); u = !0); } catch (r) { f = !0, n = r; } finally { try { if (!u && null != (a = t["return"]) && (a = a.call(t), Object(a) !== a)) return; } finally { if (f) throw n; } } return o; } }
+function _createForOfIteratorHelper(r, t) { var e = "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (!e) { if (Array.isArray(r) || (e = _unsupportedIterableToArray(r)) || t && r && "number" == typeof r.length) { e && (r = e); var _n2 = 0, F = function F() {}; return { s: F, n: function n() { return _n2 >= r.length ? { done: !0 } : { done: !1, value: r[_n2++] }; }, e: function e(r) { throw r; }, f: F }; } throw new TypeError("Invalid attempt to iterate non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); } var o, a = !0, i = !1; return { s: function s() { e = e.call(r); }, n: function n() { var r = e.next(); return a = r.done, r; }, e: function e(r) { i = !0, o = r; }, f: function f() { try { if (!a) { var r = e["return"]; if (null != r && (r = r.call(e), Object(r) !== r)) throw TypeError("iterator result is not an object"); } } finally { if (i) throw o; } } }; }
+function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return _arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0; } }
+function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
 var _React = React,
   useState = _React.useState,
   useEffect = _React.useEffect,
@@ -101,6 +101,79 @@ function defaultShowEmoji(title) {
     return title.includes(k) || k.includes(title);
   });
   return key ? SHOW_EMOJI[key] : "🎭";
+}
+// 長い演目名の表示：「〜…〜」「―…」の副題を分け、語の途中で折り返さないようにする。
+// 折り返してよいのは「・」「〜」の前後と空白だけ（それでも入らない長い語は途中で折る）。
+function splitTitle(title) {
+  var t = String(title || "");
+  var m = /^(.{2,}?)\s*([〜～―].+)$/.exec(t);
+  return m ? [m[1], m[2]] : [t, ""];
+}
+var TITLE_WRAP = {
+  wordBreak: "keep-all",
+  overflowWrap: "anywhere",
+  lineBreak: "strict"
+};
+function TitleBreaks(_ref) {
+  var text = _ref.text;
+  // 区切り文字の前後で分ける（古いSafariでも動くよう、後読みの正規表現は使わない）
+  var parts = [];
+  var cur = "";
+  var _iterator = _createForOfIteratorHelper(String(text || "")),
+    _step;
+  try {
+    for (_iterator.s(); !(_step = _iterator.n()).done;) {
+      var ch = _step.value;
+      if (/[〜～―]/.test(ch) && cur) {
+        parts.push(cur);
+        cur = "";
+      }
+      cur += ch;
+      if (/[・･\s〜～―]/.test(ch)) {
+        parts.push(cur);
+        cur = "";
+      }
+    }
+  } catch (err) {
+    _iterator.e(err);
+  } finally {
+    _iterator.f();
+  }
+  if (cur) parts.push(cur);
+  return /*#__PURE__*/React.createElement(React.Fragment, null, parts.map(function (p, i) {
+    return /*#__PURE__*/React.createElement(React.Fragment, {
+      key: i
+    }, i > 0 && /*#__PURE__*/React.createElement("wbr", null), p);
+  }));
+}
+// 演目名（副題は小さく）。block=true で副題を次の行に。
+function TitleText(_ref2) {
+  var title = _ref2.title,
+    _ref2$subSize = _ref2.subSize,
+    subSize = _ref2$subSize === void 0 ? "0.72em" : _ref2$subSize,
+    _ref2$block = _ref2.block,
+    block = _ref2$block === void 0 ? false : _ref2$block,
+    subColor = _ref2.subColor;
+  var _splitTitle = splitTitle(title),
+    _splitTitle2 = _slicedToArray(_splitTitle, 2),
+    main = _splitTitle2[0],
+    sub = _splitTitle2[1];
+  return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement(TitleBreaks, {
+    text: main
+  }), sub && /*#__PURE__*/React.createElement("span", {
+    style: {
+      display: block ? "block" : "inline",
+      fontSize: subSize,
+      fontWeight: 400,
+      letterSpacing: "0.5px",
+      marginLeft: block ? 0 : "0.4em",
+      marginTop: block ? "1px" : 0,
+      color: subColor,
+      opacity: subColor ? 1 : 0.85
+    }
+  }, /*#__PURE__*/React.createElement(TitleBreaks, {
+    text: sub
+  })));
 }
 function getShowEmoji(title) {
   return TITLE_ICONS[title] || defaultShowEmoji(title || "");
@@ -357,10 +430,10 @@ function writeAllPhotos(map, replace) {
     } catch (e) {}
   }
   var failed = 0;
-  Object.entries(map || {}).forEach(function (_ref) {
-    var _ref2 = _slicedToArray(_ref, 2),
-      name = _ref2[0],
-      l = _ref2[1];
+  Object.entries(map || {}).forEach(function (_ref3) {
+    var _ref4 = _slicedToArray(_ref3, 2),
+      name = _ref4[0],
+      l = _ref4[1];
     var list = (Array.isArray(l) ? l : [l]).filter(function (x) {
       return typeof x === "string" && x.startsWith("data:");
     });
@@ -409,8 +482,8 @@ function personPhotos(name) {
     });
   });
 }
-function ActorPhoto(_ref3) {
-  var name = _ref3.name;
+function ActorPhoto(_ref5) {
+  var name = _ref5.name;
   var _React$useState = React.useState(function () {
       return personPhotos(name);
     }),
@@ -455,8 +528,8 @@ function ActorPhoto(_ref3) {
     });
   };
   var handleFile = /*#__PURE__*/function () {
-    var _ref4 = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee(e) {
-      var files, added, _iterator, _step, f, d, own, l, _t, _t2;
+    var _ref6 = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee(e) {
+      var files, added, _iterator2, _step2, f, d, own, l, _t, _t2;
       return _regenerator().w(function (_context) {
         while (1) switch (_context.p = _context.n) {
           case 0:
@@ -470,15 +543,15 @@ function ActorPhoto(_ref3) {
           case 1:
             setBusy(true);
             added = [];
-            _iterator = _createForOfIteratorHelper(files);
+            _iterator2 = _createForOfIteratorHelper(files);
             _context.p = 2;
-            _iterator.s();
+            _iterator2.s();
           case 3:
-            if ((_step = _iterator.n()).done) {
+            if ((_step2 = _iterator2.n()).done) {
               _context.n = 7;
               break;
             }
-            f = _step.value;
+            f = _step2.value;
             _context.n = 4;
             return readFile(f);
           case 4:
@@ -501,10 +574,10 @@ function ActorPhoto(_ref3) {
           case 8:
             _context.p = 8;
             _t2 = _context.v;
-            _iterator.e(_t2);
+            _iterator2.e(_t2);
           case 9:
             _context.p = 9;
-            _iterator.f();
+            _iterator2.f();
             return _context.f(9);
           case 10:
             setBusy(false);
@@ -521,7 +594,7 @@ function ActorPhoto(_ref3) {
       }, _callee, null, [[2, 8, 9, 10]]);
     }));
     return function handleFile(_x) {
-      return _ref4.apply(this, arguments);
+      return _ref6.apply(this, arguments);
     };
   }();
   var removeAt = function removeAt(i) {
@@ -767,11 +840,11 @@ function castTokens(line) {
   var out = [];
   var cur = "";
   var depth = 0;
-  var _iterator2 = _createForOfIteratorHelper(line),
-    _step2;
+  var _iterator3 = _createForOfIteratorHelper(line),
+    _step3;
   try {
-    for (_iterator2.s(); !(_step2 = _iterator2.n()).done;) {
-      var ch = _step2.value;
+    for (_iterator3.s(); !(_step3 = _iterator3.n()).done;) {
+      var ch = _step3.value;
       if (ch === "（") {
         depth++;
         cur += ch;
@@ -790,9 +863,9 @@ function castTokens(line) {
       cur += ch;
     }
   } catch (err) {
-    _iterator2.e(err);
+    _iterator3.e(err);
   } finally {
-    _iterator2.f();
+    _iterator3.f();
   }
   if (cur) out.push(cur);
   // 「（…）」だけの語は直前の語の注記にする
@@ -821,11 +894,11 @@ function castNoteMatches(note, day, slot) {
     return s.trim();
   }).filter(Boolean);
   var parsedAny = false;
-  var _iterator3 = _createForOfIteratorHelper(items),
-    _step3;
+  var _iterator4 = _createForOfIteratorHelper(items),
+    _step4;
   try {
-    for (_iterator3.s(); !(_step3 = _iterator3.n()).done;) {
-      var it = _step3.value;
+    for (_iterator4.s(); !(_step4 = _iterator4.n()).done;) {
+      var it = _step4.value;
       var m = it.match(/^(\d+)日?(?:～(\d+)日?)?(?:（?(昼|夜|マチネ|ソワレ)）?)?$/);
       if (!m) continue;
       parsedAny = true;
@@ -835,9 +908,9 @@ function castNoteMatches(note, day, slot) {
       if (day >= a && day <= b && (!s || !slot || s === slot)) return true;
     }
   } catch (err) {
-    _iterator3.e(err);
+    _iterator4.e(err);
   } finally {
-    _iterator3.f();
+    _iterator4.f();
   }
   return !parsedAny; // 読めない注記は対象として残す
 }
@@ -855,11 +928,11 @@ function parseCastText(text) {
   var lines = normalizeCastText(text).split("\n").map(function (l) {
     return l.trim();
   });
-  var _iterator4 = _createForOfIteratorHelper(lines),
-    _step4;
+  var _iterator5 = _createForOfIteratorHelper(lines),
+    _step5;
   try {
     var _loop = function _loop() {
-        var line = _step4.value;
+        var line = _step5.value;
         if (!line) return 0; // continue
         if (/^[─━\-ー＿_=＝・～]{3,}$/.test(line)) {
           role = "";
@@ -929,14 +1002,14 @@ function parseCastText(text) {
         }
       },
       _ret;
-    for (_iterator4.s(); !(_step4 = _iterator4.n()).done;) {
+    for (_iterator5.s(); !(_step5 = _iterator5.n()).done;) {
       _ret = _loop();
       if (_ret === 0) continue;
     }
   } catch (err) {
-    _iterator4.e(err);
+    _iterator5.e(err);
   } finally {
-    _iterator4.f();
+    _iterator5.f();
   }
   numberEnsembleSlots(entries);
   return entries;
@@ -944,13 +1017,13 @@ function parseCastText(text) {
 // 注記を日付の範囲に分解（読めないときは null）
 function castNoteRanges(note) {
   var out = [];
-  var _iterator5 = _createForOfIteratorHelper(note.split("，").map(function (s) {
+  var _iterator6 = _createForOfIteratorHelper(note.split("，").map(function (s) {
       return s.trim();
     }).filter(Boolean)),
-    _step5;
+    _step6;
   try {
-    for (_iterator5.s(); !(_step5 = _iterator5.n()).done;) {
-      var it = _step5.value;
+    for (_iterator6.s(); !(_step6 = _iterator6.n()).done;) {
+      var it = _step6.value;
       var m = it.match(/^(\d+)日?(?:～(\d+)日?)?(?:（?(昼|夜|マチネ|ソワレ)）?)?$/);
       if (!m) return null;
       var s = m[3] === "マチネ" ? "昼" : m[3] === "ソワレ" ? "夜" : m[3] || null;
@@ -961,9 +1034,9 @@ function castNoteRanges(note) {
       });
     }
   } catch (err) {
-    _iterator5.e(err);
+    _iterator6.e(err);
   } finally {
-    _iterator5.f();
+    _iterator6.f();
   }
   return out.length ? out : null;
 }
@@ -1036,20 +1109,20 @@ function numberEnsembleSlots(entries) {
 // pastSets: [{date, roles:[役名…]}]。過去の記録がなければ通し番号のまま
 function ensembleSlotPlan(pastSets) {
   var tally = {}; // prefix -> key -> {nums,count,date}
-  (pastSets || []).forEach(function (_ref5) {
-    var date = _ref5.date,
-      roles = _ref5.roles;
+  (pastSets || []).forEach(function (_ref7) {
+    var date = _ref7.date,
+      roles = _ref7.roles;
     var per = {};
     (roles || []).forEach(function (r) {
       var _m$;
       var m = /^(男性|女性)(\d+)枠$/.exec(r);
       if (m) (per[_m$ = m[1]] || (per[_m$] = new Set())).add(Number(m[2]));
     });
-    Object.entries(per).forEach(function (_ref6) {
+    Object.entries(per).forEach(function (_ref8) {
       var _tally$p;
-      var _ref7 = _slicedToArray(_ref6, 2),
-        p = _ref7[0],
-        set = _ref7[1];
+      var _ref9 = _slicedToArray(_ref8, 2),
+        p = _ref9[0],
+        set = _ref9[1];
       var nums = _toConsumableArray(set).sort(function (a, b) {
           return a - b;
         }),
@@ -1064,10 +1137,10 @@ function ensembleSlotPlan(pastSets) {
     });
   });
   var plan = {};
-  Object.entries(tally).forEach(function (_ref8) {
-    var _ref9 = _slicedToArray(_ref8, 2),
-      p = _ref9[0],
-      ks = _ref9[1];
+  Object.entries(tally).forEach(function (_ref0) {
+    var _ref1 = _slicedToArray(_ref0, 2),
+      p = _ref1[0],
+      ks = _ref1[1];
     plan[p] = Object.values(ks).sort(function (a, b) {
       return b.count - a.count || b.nums.length - a.nums.length || (b.date > a.date ? 1 : -1);
     })[0].nums;
@@ -1120,10 +1193,10 @@ function normalizeShowsActors(arr) {
       if (p && !newTags.includes(p)) newTags.push(p);
     });
     var newRoles = {};
-    Object.entries(roles).forEach(function (_ref0) {
-      var _ref1 = _slicedToArray(_ref0, 2),
-        n = _ref1[0],
-        r = _ref1[1];
+    Object.entries(roles).forEach(function (_ref10) {
+      var _ref11 = _slicedToArray(_ref10, 2),
+        n = _ref11[0],
+        r = _ref11[1];
       var p = plainActorName(n);
       if (!newRoles[p]) newRoles[p] = r;
     });
@@ -1133,10 +1206,10 @@ function normalizeShowsActors(arr) {
     });
   });
   // 役者の写真も新しい名前に引き継ぐ
-  Object.entries(renamed).forEach(function (_ref10) {
-    var _ref11 = _slicedToArray(_ref10, 2),
-      from = _ref11[0],
-      to = _ref11[1];
+  Object.entries(renamed).forEach(function (_ref12) {
+    var _ref13 = _slicedToArray(_ref12, 2),
+      from = _ref13[0],
+      to = _ref13[1];
     try {
       var ph = localStorage.getItem("actor-photo-".concat(from));
       if (ph && !localStorage.getItem("actor-photo-".concat(to))) localStorage.setItem("actor-photo-".concat(to), ph);
@@ -1151,12 +1224,12 @@ function normalizeShowsActors(arr) {
 function showSlot(time) {
   return time ? time < "16:00" ? "昼" : "夜" : null;
 }
-function CastImport(_ref12) {
-  var form = _ref12.form,
-    allActors = _ref12.allActors,
-    pastSets = _ref12.pastSets,
-    onAdd = _ref12.onAdd,
-    onClose = _ref12.onClose;
+function CastImport(_ref14) {
+  var form = _ref14.form,
+    allActors = _ref14.allActors,
+    pastSets = _ref14.pastSets,
+    onAdd = _ref14.onAdd,
+    onClose = _ref14.onClose;
   var _useState = useState(""),
     _useState2 = _slicedToArray(_useState, 2),
     text = _useState2[0],
@@ -1217,10 +1290,10 @@ function CastImport(_ref12) {
       lineHeight: 1.7,
       marginBottom: "6px"
     }
-  }, "\u9031\u9593\u30AD\u30E3\u30B9\u30C8\u8868\u306E\u6587\u7AE0\u3092\u8CBC\u308A\u4ED8\u3051\u3066\u304F\u3060\u3055\u3044\u3002\u30B9\u30AF\u30B7\u30E7\u306E\u5834\u5408\u306F\u3001\u5199\u771F\u30A2\u30D7\u30EA\u3067\u6587\u5B57\u3092\u9577\u62BC\u3057\u3057\u3066\u9078\u629E\u30FB\u30B3\u30D4\u30FC\u3067\u304D\u307E\u3059\u3002", day ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("br", null), "\u3053\u306E\u516C\u6F14\uFF08", form.date.slice(5).replace("-", "/"), slot ? "\u30FB".concat(slot) : "", "\uFF09\u306E\u51FA\u6F14\u8005\u3092\u81EA\u52D5\u3067\u9078\u3073\u307E\u3059\u3002") : /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("br", null), "\u65E5\u4ED8\u3092\u5165\u308C\u308B\u3068\u3001\u305D\u306E\u65E5\u306E\u51FA\u6F14\u8005\u3060\u3051\u3092\u81EA\u52D5\u3067\u9078\u3073\u307E\u3059\u3002"), hasEns && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("br", null), Object.keys(plan).length ? "\u30A2\u30F3\u30B5\u30F3\u30D6\u30EB\u306E\u67A0\u756A\u53F7\u306F\u904E\u53BB\u306E\u8A18\u9332\u306B\u5408\u308F\u305B\u307E\u3059\uFF08".concat(Object.entries(plan).map(function (_ref13) {
-    var _ref14 = _slicedToArray(_ref13, 2),
-      p = _ref14[0],
-      n = _ref14[1];
+  }, "\u9031\u9593\u30AD\u30E3\u30B9\u30C8\u8868\u306E\u6587\u7AE0\u3092\u8CBC\u308A\u4ED8\u3051\u3066\u304F\u3060\u3055\u3044\u3002\u30B9\u30AF\u30B7\u30E7\u306E\u5834\u5408\u306F\u3001\u5199\u771F\u30A2\u30D7\u30EA\u3067\u6587\u5B57\u3092\u9577\u62BC\u3057\u3057\u3066\u9078\u629E\u30FB\u30B3\u30D4\u30FC\u3067\u304D\u307E\u3059\u3002", day ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("br", null), "\u3053\u306E\u516C\u6F14\uFF08", form.date.slice(5).replace("-", "/"), slot ? "\u30FB".concat(slot) : "", "\uFF09\u306E\u51FA\u6F14\u8005\u3092\u81EA\u52D5\u3067\u9078\u3073\u307E\u3059\u3002") : /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("br", null), "\u65E5\u4ED8\u3092\u5165\u308C\u308B\u3068\u3001\u305D\u306E\u65E5\u306E\u51FA\u6F14\u8005\u3060\u3051\u3092\u81EA\u52D5\u3067\u9078\u3073\u307E\u3059\u3002"), hasEns && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("br", null), Object.keys(plan).length ? "\u30A2\u30F3\u30B5\u30F3\u30D6\u30EB\u306E\u67A0\u756A\u53F7\u306F\u904E\u53BB\u306E\u8A18\u9332\u306B\u5408\u308F\u305B\u307E\u3059\uFF08".concat(Object.entries(plan).map(function (_ref15) {
+    var _ref16 = _slicedToArray(_ref15, 2),
+      p = _ref16[0],
+      n = _ref16[1];
     return "".concat(p, " ").concat(n.join(","), "\u67A0");
   }).join("／"), "\uFF09\u3002") : "\u300C".concat(form.title || "（演目名なし）", "\u300D\u306E\u904E\u53BB\u306E\u8A18\u9332\u306B\u67A0\u756A\u53F7\u304C\u306A\u3044\u306E\u3067\u3001\u4E0A\u304B\u3089\u901A\u3057\u756A\u53F7\u3092\u4ED8\u3051\u307E\u3059\u3002"))), /*#__PURE__*/React.createElement("textarea", {
     value: text,
@@ -1276,10 +1349,10 @@ function CastImport(_ref12) {
         display: "grid",
         gap: "3px"
       }
-    }, g.items.map(function (_ref15) {
-      var _ref16 = _slicedToArray(_ref15, 2),
-        e = _ref16[0],
-        i = _ref16[1];
+    }, g.items.map(function (_ref17) {
+      var _ref18 = _slicedToArray(_ref17, 2),
+        e = _ref18[0],
+        i = _ref18[1];
       var on = isOn(e, i);
       return /*#__PURE__*/React.createElement("label", {
         key: i,
@@ -1391,11 +1464,11 @@ function copyShow(show) {
 }
 
 // ── StarRating ──
-function StarRating(_ref17) {
-  var value = _ref17.value,
-    onChange = _ref17.onChange,
-    _ref17$readonly = _ref17.readonly,
-    readonly = _ref17$readonly === void 0 ? false : _ref17$readonly;
+function StarRating(_ref19) {
+  var value = _ref19.value,
+    onChange = _ref19.onChange,
+    _ref19$readonly = _ref19.readonly,
+    readonly = _ref19$readonly === void 0 ? false : _ref19$readonly;
   return /*#__PURE__*/React.createElement("div", {
     style: {
       display: "flex",
@@ -1418,15 +1491,15 @@ function StarRating(_ref17) {
 }
 
 // ── CastInput ──
-function CastInput(_ref18) {
-  var tags = _ref18.tags,
-    onChange = _ref18.onChange,
-    allActors = _ref18.allActors,
-    _ref18$roles = _ref18.roles,
-    roles = _ref18$roles === void 0 ? {} : _ref18$roles,
-    onRolesChange = _ref18.onRolesChange,
-    _ref18$roleSuggestion = _ref18.roleSuggestions,
-    roleSuggestions = _ref18$roleSuggestion === void 0 ? [] : _ref18$roleSuggestion;
+function CastInput(_ref20) {
+  var tags = _ref20.tags,
+    onChange = _ref20.onChange,
+    allActors = _ref20.allActors,
+    _ref20$roles = _ref20.roles,
+    roles = _ref20$roles === void 0 ? {} : _ref20$roles,
+    onRolesChange = _ref20.onRolesChange,
+    _ref20$roleSuggestion = _ref20.roleSuggestions,
+    roleSuggestions = _ref20$roleSuggestion === void 0 ? [] : _ref20$roleSuggestion;
   var _useState5 = useState(""),
     _useState6 = _slicedToArray(_useState5, 2),
     input = _useState6[0],
@@ -1697,20 +1770,20 @@ function CastInput(_ref18) {
 }
 
 // ── ShowCard ──
-function ShowCard(_ref19) {
-  var show = _ref19.show,
-    onEdit = _ref19.onEdit,
-    onDelete = _ref19.onDelete,
-    onActorClick = _ref19.onActorClick,
-    onDuplicate = _ref19.onDuplicate,
-    onTitleClick = _ref19.onTitleClick,
-    onShowClick = _ref19.onShowClick,
-    _ref19$focusActor = _ref19.focusActor,
-    focusActor = _ref19$focusActor === void 0 ? null : _ref19$focusActor,
-    _ref19$cardMode = _ref19.cardMode,
-    cardMode = _ref19$cardMode === void 0 ? false : _ref19$cardMode,
-    _ref19$readonly = _ref19.readonly,
-    readonly = _ref19$readonly === void 0 ? false : _ref19$readonly;
+function ShowCard(_ref21) {
+  var show = _ref21.show,
+    onEdit = _ref21.onEdit,
+    onDelete = _ref21.onDelete,
+    onActorClick = _ref21.onActorClick,
+    onDuplicate = _ref21.onDuplicate,
+    onTitleClick = _ref21.onTitleClick,
+    onShowClick = _ref21.onShowClick,
+    _ref21$focusActor = _ref21.focusActor,
+    focusActor = _ref21$focusActor === void 0 ? null : _ref21$focusActor,
+    _ref21$cardMode = _ref21.cardMode,
+    cardMode = _ref21$cardMode === void 0 ? false : _ref21$cardMode,
+    _ref21$readonly = _ref21.readonly,
+    readonly = _ref21$readonly === void 0 ? false : _ref21$readonly;
   var openDetail = onShowClick ? function () {
     return onShowClick(show);
   } : onTitleClick ? function () {
@@ -1770,16 +1843,21 @@ function ShowCard(_ref19) {
         flexShrink: 0
       }
     }, "TODAY"), /*#__PURE__*/React.createElement("span", {
-      style: {
+      style: _objectSpread({
         fontSize: "14px",
         fontWeight: "700",
         color: isPast ? "#d4b870" : et.textColor,
         minWidth: 0,
-        whiteSpace: "nowrap",
-        overflow: "hidden",
-        textOverflow: "ellipsis"
-      }
-    }, getShowEmoji(show.title), " ", show.title)), /*#__PURE__*/React.createElement("div", {
+        lineHeight: 1.35,
+        display: "-webkit-box",
+        WebkitLineClamp: 2,
+        WebkitBoxOrient: "vertical",
+        overflow: "hidden"
+      }, TITLE_WRAP)
+    }, getShowEmoji(show.title), " ", /*#__PURE__*/React.createElement(TitleText, {
+      title: show.title,
+      subSize: "11px"
+    }))), /*#__PURE__*/React.createElement("div", {
       style: {
         fontSize: "12px",
         color: "#c0a050",
@@ -1853,7 +1931,7 @@ function ShowCard(_ref19) {
       color: "#b08838"
     }
   }, show.genre), /*#__PURE__*/React.createElement("h3", {
-    style: {
+    style: _objectSpread({
       margin: "2px 0 0",
       fontSize: "15px",
       fontWeight: "700",
@@ -1861,8 +1939,12 @@ function ShowCard(_ref19) {
       color: isPast ? "#e8c870" : "#f5e080",
       letterSpacing: "0.5px",
       lineHeight: 1.3
-    }
-  }, getShowEmoji(show.title), " ", show.title))), /*#__PURE__*/React.createElement("div", {
+    }, TITLE_WRAP)
+  }, getShowEmoji(show.title), " ", /*#__PURE__*/React.createElement(TitleText, {
+    title: show.title,
+    block: true,
+    subSize: "12px"
+  })))), /*#__PURE__*/React.createElement("div", {
     style: {
       display: "flex",
       flexWrap: "wrap",
@@ -1936,17 +2018,17 @@ function ShowCard(_ref19) {
 }
 
 // ── Modal ──
-function Modal(_ref20) {
-  var show = _ref20.show,
-    onClose = _ref20.onClose,
-    onSave = _ref20.onSave,
-    onDelete = _ref20.onDelete,
-    allActors = _ref20.allActors,
-    allTitles = _ref20.allTitles,
-    allRoles = _ref20.allRoles,
-    roleSets = _ref20.roleSets,
-    _ref20$history = _ref20.history,
-    history = _ref20$history === void 0 ? [] : _ref20$history;
+function Modal(_ref22) {
+  var show = _ref22.show,
+    onClose = _ref22.onClose,
+    onSave = _ref22.onSave,
+    onDelete = _ref22.onDelete,
+    allActors = _ref22.allActors,
+    allTitles = _ref22.allTitles,
+    allRoles = _ref22.allRoles,
+    roleSets = _ref22.roleSets,
+    _ref22$history = _ref22.history,
+    history = _ref22$history === void 0 ? [] : _ref22$history;
   var _useState11 = useState(show ? _objectSpread(_objectSpread({}, show), {}, {
       castTags: show.castTags || [],
       castRoles: show.castRoles || {}
@@ -1987,9 +2069,9 @@ function Modal(_ref20) {
     });
     return Object.entries(c).sort(function (a, b) {
       return b[1] - a[1] || a[0].localeCompare(b[0]);
-    }).slice(0, 3).map(function (_ref21) {
-      var _ref22 = _slicedToArray(_ref21, 1),
-        t = _ref22[0];
+    }).slice(0, 3).map(function (_ref23) {
+      var _ref24 = _slicedToArray(_ref23, 1),
+        t = _ref24[0];
       return t;
     }).sort();
   }, [sameTitle, history]);
@@ -2101,10 +2183,10 @@ function Modal(_ref20) {
       gridTemplateColumns: "repeat(4,1fr)",
       gap: "6px"
     }
-  }, Object.entries(EVENT_TYPES).map(function (_ref23) {
-    var _ref24 = _slicedToArray(_ref23, 2),
-      k = _ref24[0],
-      et = _ref24[1];
+  }, Object.entries(EVENT_TYPES).map(function (_ref25) {
+    var _ref26 = _slicedToArray(_ref25, 2),
+      k = _ref26[0],
+      et = _ref26[1];
     return /*#__PURE__*/React.createElement("button", {
       key: k,
       onClick: function onClick() {
@@ -2239,10 +2321,10 @@ function Modal(_ref20) {
       gap: "8px",
       marginBottom: "8px"
     }
-  }, [["shiki", "四季劇場"], ["other", "その他"]].map(function (_ref25) {
-    var _ref26 = _slicedToArray(_ref25, 2),
-      v = _ref26[0],
-      l = _ref26[1];
+  }, [["shiki", "四季劇場"], ["other", "その他"]].map(function (_ref27) {
+    var _ref28 = _slicedToArray(_ref27, 2),
+      v = _ref28[0],
+      l = _ref28[1];
     return /*#__PURE__*/React.createElement("button", {
       key: v,
       onClick: function onClick() {
@@ -2379,10 +2461,10 @@ function Modal(_ref20) {
     onChange: function onChange(tags) {
       return setForm(function (f) {
         var roles = {};
-        Object.entries(f.castRoles || {}).forEach(function (_ref27) {
-          var _ref28 = _slicedToArray(_ref27, 2),
-            n = _ref28[0],
-            r = _ref28[1];
+        Object.entries(f.castRoles || {}).forEach(function (_ref29) {
+          var _ref30 = _slicedToArray(_ref29, 2),
+            n = _ref30[0],
+            r = _ref30[1];
           if (tags.includes(n)) roles[n] = r;
         });
         return _objectSpread(_objectSpread({}, f), {}, {
@@ -2402,9 +2484,9 @@ function Modal(_ref20) {
       setForm(function (f) {
         var tags = _toConsumableArray(f.castTags || []);
         var roles = _objectSpread({}, f.castRoles || {});
-        list.forEach(function (_ref29) {
-          var name = _ref29.name,
-            role = _ref29.role;
+        list.forEach(function (_ref31) {
+          var name = _ref31.name,
+            role = _ref31.role;
           if (!tags.includes(name)) tags.push(name);
           if (role) roles[name] = role;
         });
@@ -2585,12 +2667,12 @@ var RUN_STATUS = {
     border: "#3a2e1e"
   }
 };
-function RunCard(_ref30) {
-  var run = _ref30.run,
-    today = _ref30.today,
-    onEdit = _ref30.onEdit,
-    onAdd = _ref30.onAdd,
-    onTitleClick = _ref30.onTitleClick;
+function RunCard(_ref32) {
+  var run = _ref32.run,
+    today = _ref32.today,
+    onEdit = _ref32.onEdit,
+    onAdd = _ref32.onAdd,
+    onTitleClick = _ref32.onTitleClick;
   var st = RUN_STATUS[run.status];
   var ended = run.status === "ended";
   var chip = function chip(s, et, text) {
@@ -2643,14 +2725,18 @@ function RunCard(_ref30) {
     onClick: function onClick() {
       return onTitleClick && onTitleClick(run.title);
     },
-    style: {
+    style: _objectSpread({
       fontSize: "16px",
       fontWeight: "700",
       color: "#f0dc90",
       letterSpacing: "1px",
-      cursor: "pointer"
-    }
-  }, run.title), /*#__PURE__*/React.createElement("span", {
+      cursor: "pointer",
+      minWidth: 0
+    }, TITLE_WRAP)
+  }, /*#__PURE__*/React.createElement(TitleText, {
+    title: run.title,
+    subSize: "12px"
+  })), /*#__PURE__*/React.createElement("span", {
     style: {
       fontSize: "11px",
       color: st.color,
@@ -2732,12 +2818,12 @@ function RunCard(_ref30) {
     }
   }, "\uFF0B \u65E5\u7A0B")));
 }
-function RunsView(_ref31) {
-  var shows = _ref31.shows,
-    today = _ref31.today,
-    onEdit = _ref31.onEdit,
-    onAdd = _ref31.onAdd,
-    onTitleClick = _ref31.onTitleClick;
+function RunsView(_ref33) {
+  var shows = _ref33.shows,
+    today = _ref33.today,
+    onEdit = _ref33.onEdit,
+    onAdd = _ref33.onAdd,
+    onTitleClick = _ref33.onTitleClick;
   var _useState17 = useState(false),
     _useState18 = _slicedToArray(_useState17, 2),
     showEnded = _useState18[0],
@@ -2834,10 +2920,10 @@ function RunsView(_ref31) {
     });
   })));
 }
-function PastRow(_ref32) {
-  var s = _ref32.s,
-    num = _ref32.num,
-    onClick = _ref32.onClick;
+function PastRow(_ref34) {
+  var s = _ref34.s,
+    num = _ref34.num,
+    onClick = _ref34.onClick;
   var venue = showVenue(s);
   var seat = formatSeat(s);
   return /*#__PURE__*/React.createElement("div", {
@@ -3263,16 +3349,16 @@ var EXTRA_PALETTES = [{
   glow: "rgba(242,242,242,0.10)"
 }];
 // 選べる色の組（設定画面の色の選択肢）
-var THEME_PALETTES = [DEFAULT_THEME].concat(_toConsumableArray(TITLE_THEMES.map(function (_ref33) {
-  var _ref34 = _slicedToArray(_ref33, 2),
-    t = _ref34[1];
+var THEME_PALETTES = [DEFAULT_THEME].concat(_toConsumableArray(TITLE_THEMES.map(function (_ref35) {
+  var _ref36 = _slicedToArray(_ref35, 2),
+    t = _ref36[1];
   return t;
 })), EXTRA_PALETTES);
 // 演目名から決まる既定の色（設定で選んでいないとき）
 function defaultTitleTheme(title) {
-  var hit = TITLE_THEMES.find(function (_ref35) {
-    var _ref36 = _slicedToArray(_ref35, 1),
-      re = _ref36[0];
+  var hit = TITLE_THEMES.find(function (_ref37) {
+    var _ref38 = _slicedToArray(_ref37, 1),
+      re = _ref38[0];
     return re.test(title || "");
   });
   return hit ? hit[1] : DEFAULT_THEME;
@@ -3286,13 +3372,13 @@ function titleTheme(title) {
 
 // 1行に収まらない短い文字（役名など）は、文字を小さくして全部見せる。
 // 最小サイズでも収まらないときだけ2行にする。
-function FitLine(_ref37) {
-  var text = _ref37.text,
-    _ref37$size = _ref37.size,
-    size = _ref37$size === void 0 ? 10 : _ref37$size,
-    _ref37$min = _ref37.min,
-    min = _ref37$min === void 0 ? 7 : _ref37$min,
-    style = _ref37.style;
+function FitLine(_ref39) {
+  var text = _ref39.text,
+    _ref39$size = _ref39.size,
+    size = _ref39$size === void 0 ? 10 : _ref39$size,
+    _ref39$min = _ref39.min,
+    min = _ref39$min === void 0 ? 7 : _ref39$min,
+    style = _ref39.style;
   var ref = useRef(null);
   var _useState19 = useState(size),
     _useState20 = _slicedToArray(_useState19, 2),
@@ -3329,11 +3415,11 @@ function FitLine(_ref37) {
     })
   }, text);
 }
-function ShowDetail(_ref38) {
-  var show = _ref38.show,
-    onClose = _ref38.onClose,
-    onEdit = _ref38.onEdit,
-    onDuplicate = _ref38.onDuplicate;
+function ShowDetail(_ref40) {
+  var show = _ref40.show,
+    onClose = _ref40.onClose,
+    onEdit = _ref40.onEdit,
+    onDuplicate = _ref40.onDuplicate;
   var _useState23 = useState(false),
     _useState24 = _slicedToArray(_useState23, 2),
     menu = _useState24[0],
@@ -3492,27 +3578,33 @@ function ShowDetail(_ref38) {
       fontSize: "11px",
       letterSpacing: "3px",
       color: th.accent,
-      paddingRight: "80px"
+      paddingRight: onEdit ? "120px" : "44px",
+      minHeight: "32px",
+      display: "flex",
+      alignItems: "center"
     }
-  }, show.date.replace(/-/g, "."), wd && " (".concat(wd, ")"), show.time && /*#__PURE__*/React.createElement("span", {
+  }, /*#__PURE__*/React.createElement("span", null, show.date.replace(/-/g, "."), wd && " (".concat(wd, ")"), show.time && /*#__PURE__*/React.createElement("span", {
     style: {
       marginLeft: "10px"
     }
-  }, show.time)), /*#__PURE__*/React.createElement("h2", {
-    style: {
-      margin: "3px 0 0",
-      fontSize: "18px",
+  }, show.time))), /*#__PURE__*/React.createElement("h2", {
+    style: _objectSpread({
+      margin: "2px 0 0",
+      fontSize: splitTitle(show.title)[0].length > 13 ? "16px" : "18px",
       color: th.title,
       letterSpacing: "1px",
-      lineHeight: 1.35,
-      overflowWrap: "anywhere",
-      paddingRight: "76px"
-    }
+      lineHeight: 1.35
+    }, TITLE_WRAP)
   }, /*#__PURE__*/React.createElement("span", {
     style: {
       marginRight: "8px"
     }
-  }, getShowEmoji(show.title)), show.title), (venue || seat) && /*#__PURE__*/React.createElement("div", {
+  }, getShowEmoji(show.title)), /*#__PURE__*/React.createElement(TitleText, {
+    title: show.title,
+    block: true,
+    subSize: "13px",
+    subColor: th.label
+  })), (venue || seat) && /*#__PURE__*/React.createElement("div", {
     style: {
       marginTop: "3px",
       display: "flex",
@@ -3555,10 +3647,10 @@ function ShowDetail(_ref38) {
     return exportToICS(show);
   }], ["📋 内容をコピー", function () {
     return copyShow(show);
-  }]].map(function (_ref39, i) {
-    var _ref40 = _slicedToArray(_ref39, 2),
-      l = _ref40[0],
-      fn = _ref40[1];
+  }]].map(function (_ref41, i) {
+    var _ref42 = _slicedToArray(_ref41, 2),
+      l = _ref42[0],
+      fn = _ref42[1];
     return /*#__PURE__*/React.createElement("button", {
       key: l,
       role: "menuitem",
@@ -3596,9 +3688,9 @@ function ShowDetail(_ref38) {
       gridTemplateColumns: "repeat(3,minmax(0,1fr))",
       columnGap: "10px"
     }
-  }, principals.map(function (_ref41) {
-    var n = _ref41.n,
-      r = _ref41.r;
+  }, principals.map(function (_ref43) {
+    var n = _ref43.n,
+      r = _ref43.r;
     return /*#__PURE__*/React.createElement("div", {
       key: n,
       style: {
@@ -3620,10 +3712,10 @@ function ShowDetail(_ref38) {
         overflowWrap: "anywhere"
       }
     }, n));
-  })), Object.entries(ens).map(function (_ref42) {
-    var _ref43 = _slicedToArray(_ref42, 2),
-      g = _ref43[0],
-      l = _ref43[1];
+  })), Object.entries(ens).map(function (_ref44) {
+    var _ref45 = _slicedToArray(_ref44, 2),
+      g = _ref45[0],
+      l = _ref45[1];
     return /*#__PURE__*/React.createElement("div", {
       key: g,
       style: {
@@ -3642,9 +3734,9 @@ function ShowDetail(_ref38) {
         gridTemplateColumns: "repeat(4,minmax(0,1fr))",
         gap: "0 6px"
       }
-    }, l.map(function (_ref44) {
-      var n = _ref44.n,
-        num = _ref44.num;
+    }, l.map(function (_ref46) {
+      var n = _ref46.n,
+        num = _ref46.num;
       return /*#__PURE__*/React.createElement("div", {
         key: n,
         style: {
@@ -3704,9 +3796,9 @@ function ShowDetail(_ref38) {
 
 // 演目詳細（表示専用）
 var ICON_PICKS = ["🎭", "🦁", "❄️", "🌹", "🐱", "👻", "🧞‍♂️", "🧙", "🎩", "🕊️", "🌳", "🤖", "👑", "🔔", "⚡", "🪶", "👒", "👭", "✝️", "🎷", "🌾", "⭐", "🎪", "🌙"];
-function TitleIconEditor(_ref45) {
-  var title = _ref45.title,
-    onDone = _ref45.onDone;
+function TitleIconEditor(_ref47) {
+  var title = _ref47.title,
+    onDone = _ref47.onDone;
   var _useState25 = useState(TITLE_ICONS[title] || ""),
     _useState26 = _slicedToArray(_useState25, 2),
     val = _useState26[0],
@@ -3820,13 +3912,13 @@ function TitleIconEditor(_ref45) {
     }
   }, "\u9589\u3058\u308B")));
 }
-function TitleDetail(_ref46) {
-  var title = _ref46.title,
-    shows = _ref46.shows,
-    today = _ref46.today,
-    onClose = _ref46.onClose,
-    onShowClick = _ref46.onShowClick,
-    onIconChange = _ref46.onIconChange;
+function TitleDetail(_ref48) {
+  var title = _ref48.title,
+    shows = _ref48.shows,
+    today = _ref48.today,
+    onClose = _ref48.onClose,
+    onShowClick = _ref48.onShowClick,
+    onIconChange = _ref48.onIconChange;
   var _useState27 = useState(false),
     _useState28 = _slicedToArray(_useState27, 2),
     editIcon = _useState28[0],
@@ -3931,17 +4023,20 @@ function TitleDetail(_ref46) {
       flexShrink: 0
     }
   }, getShowEmoji(title)), /*#__PURE__*/React.createElement("h2", {
-    style: {
+    style: _objectSpread({
       margin: 0,
       flex: 1,
       minWidth: 0,
       fontSize: "19px",
       color: "#f0dc90",
       letterSpacing: "1px",
-      lineHeight: 1.3,
-      overflowWrap: "anywhere"
-    }
-  }, title), /*#__PURE__*/React.createElement("button", {
+      lineHeight: 1.3
+    }, TITLE_WRAP)
+  }, /*#__PURE__*/React.createElement(TitleText, {
+    title: title,
+    block: true,
+    subSize: "13px"
+  })), /*#__PURE__*/React.createElement("button", {
     onClick: onClose,
     style: {
       background: "none",
@@ -4020,10 +4115,10 @@ function roleSortKey(r) {
   var m = r.match(/^(.*?)(\d+)枠$/); // アンサンブル（男性N枠・女性N枠）は役の後ろに番号順で並べる
   return m ? [1, m[1], Number(m[2])] : [0, "", 0];
 }
-function RolePairStats(_ref47) {
-  var shows = _ref47.shows,
-    today = _ref47.today,
-    onShowClick = _ref47.onShowClick;
+function RolePairStats(_ref49) {
+  var shows = _ref49.shows,
+    today = _ref49.today,
+    onShowClick = _ref49.onShowClick;
   var MAX_ROLES = 4;
   var past = shows.filter(function (s) {
     return (s.eventType || "show") === "show" && parseYMD(s.date) < today;
@@ -4092,13 +4187,13 @@ function RolePairStats(_ref47) {
   });
   var n = sel.length;
   var actorsOf = function actorsOf(s, role) {
-    return Object.entries(s.castRoles || {}).filter(function (_ref48) {
-      var _ref49 = _slicedToArray(_ref48, 2),
-        r = _ref49[1];
+    return Object.entries(s.castRoles || {}).filter(function (_ref50) {
+      var _ref51 = _slicedToArray(_ref50, 2),
+        r = _ref51[1];
       return r === role;
-    }).map(function (_ref50) {
-      var _ref51 = _slicedToArray(_ref50, 1),
-        nm = _ref51[0];
+    }).map(function (_ref52) {
+      var _ref53 = _slicedToArray(_ref52, 1),
+        nm = _ref53[0];
       return actorKey(nm);
     });
   };
@@ -4395,10 +4490,10 @@ var SET_BTN = {
   padding: "6px 12px",
   borderRadius: "4px"
 };
-var SetSection = function SetSection(_ref52) {
-  var title = _ref52.title,
-    note = _ref52.note,
-    children = _ref52.children;
+var SetSection = function SetSection(_ref54) {
+  var title = _ref54.title,
+    note = _ref54.note,
+    children = _ref54.children;
   return /*#__PURE__*/React.createElement("section", {
     style: {
       marginTop: "22px"
@@ -4428,11 +4523,11 @@ var SetSection = function SetSection(_ref52) {
     }
   }, note), children);
 };
-var SetSub = function SetSub(_ref53) {
-  var label = _ref53.label,
-    onReset = _ref53.onReset,
-    resetShown = _ref53.resetShown,
-    children = _ref53.children;
+var SetSub = function SetSub(_ref55) {
+  var label = _ref55.label,
+    onReset = _ref55.onReset,
+    resetShown = _ref55.resetShown,
+    children = _ref55.children;
   return /*#__PURE__*/React.createElement("div", {
     style: {
       marginTop: "14px"
@@ -4457,10 +4552,10 @@ var SetSub = function SetSub(_ref53) {
     })
   }, "\u521D\u671F\u5024\u306B\u623B\u3059")), children);
 };
-var SetChip = function SetChip(_ref54) {
-  var children = _ref54.children,
-    onRemove = _ref54.onRemove,
-    label = _ref54.label;
+var SetChip = function SetChip(_ref56) {
+  var children = _ref56.children,
+    onRemove = _ref56.onRemove,
+    label = _ref56.label;
   return /*#__PURE__*/React.createElement("span", {
     style: {
       display: "inline-flex",
@@ -4490,16 +4585,16 @@ var SetChip = function SetChip(_ref54) {
     }
   }, "\u2715"));
 };
-function SettingsScreen(_ref55) {
-  var shows = _ref55.shows,
-    displayMode = _ref55.displayMode,
-    onDisplayMode = _ref55.onDisplayMode,
-    onClose = _ref55.onClose,
-    onChanged = _ref55.onChanged,
-    onVenueAliasesChanged = _ref55.onVenueAliasesChanged,
-    onBackup = _ref55.onBackup,
-    onRestore = _ref55.onRestore,
-    onPaste = _ref55.onPaste;
+function SettingsScreen(_ref57) {
+  var shows = _ref57.shows,
+    displayMode = _ref57.displayMode,
+    onDisplayMode = _ref57.onDisplayMode,
+    onClose = _ref57.onClose,
+    onChanged = _ref57.onChanged,
+    onVenueAliasesChanged = _ref57.onVenueAliasesChanged,
+    onBackup = _ref57.onBackup,
+    onRestore = _ref57.onRestore,
+    onPaste = _ref57.onPaste;
   var _useState35 = useState(0),
     _useState36 = _slicedToArray(_useState35, 2),
     bump = _useState36[1];
@@ -4556,10 +4651,10 @@ function SettingsScreen(_ref55) {
     });
     return Object.entries(c).sort(function (a, b) {
       return b[1] - a[1] || a[0].localeCompare(b[0], "ja");
-    }).map(function (_ref56) {
-      var _ref57 = _slicedToArray(_ref56, 2),
-        t = _ref57[0],
-        n = _ref57[1];
+    }).map(function (_ref58) {
+      var _ref59 = _slicedToArray(_ref58, 2),
+        t = _ref59[0],
+        n = _ref59[1];
       return {
         t: t,
         n: n
@@ -4693,9 +4788,9 @@ function SettingsScreen(_ref55) {
       fontSize: "13px",
       color: dim
     }
-  }, "\u307E\u3060\u8A18\u9332\u304C\u3042\u308A\u307E\u305B\u3093\u3002"), (allTitles ? titles : titles.slice(0, 8)).map(function (_ref58) {
-    var t = _ref58.t,
-      n = _ref58.n;
+  }, "\u307E\u3060\u8A18\u9332\u304C\u3042\u308A\u307E\u305B\u3093\u3002"), (allTitles ? titles : titles.slice(0, 8)).map(function (_ref60) {
+    var t = _ref60.t,
+      n = _ref60.n;
     var th = titleTheme(t);
     var open = openTitle === t;
     var colorId = (SETTINGS.titleColors || {})[t];
@@ -4904,10 +4999,10 @@ function SettingsScreen(_ref55) {
       borderRadius: "6px",
       overflow: "hidden"
     }
-  }, [["list", "☰ リスト"], ["card", "⊞ カード"]].map(function (_ref59) {
-    var _ref60 = _slicedToArray(_ref59, 2),
-      m = _ref60[0],
-      l = _ref60[1];
+  }, [["list", "☰ リスト"], ["card", "⊞ カード"]].map(function (_ref61) {
+    var _ref62 = _slicedToArray(_ref61, 2),
+      m = _ref62[0],
+      l = _ref62[1];
     return /*#__PURE__*/React.createElement("button", {
       key: m,
       onClick: function onClick() {
@@ -4991,10 +5086,10 @@ function SettingsScreen(_ref55) {
       fontSize: "12px",
       color: dim
     }
-  }, "\u8A00\u3044\u63DB\u3048\u306F\u3042\u308A\u307E\u305B\u3093\u3002"), aliases.map(function (_ref61) {
-    var _ref62 = _slicedToArray(_ref61, 2),
-      a = _ref62[0],
-      b = _ref62[1];
+  }, "\u8A00\u3044\u63DB\u3048\u306F\u3042\u308A\u307E\u305B\u3093\u3002"), aliases.map(function (_ref63) {
+    var _ref64 = _slicedToArray(_ref63, 2),
+      a = _ref64[0],
+      b = _ref64[1];
     return /*#__PURE__*/React.createElement("div", {
       key: a,
       style: {
@@ -5167,10 +5262,10 @@ function SettingsScreen(_ref55) {
         fontSize: "12px",
         color: dim
       }
-    }, "\u767B\u9332\u3055\u308C\u305F\u65E7\u540D\u306F\u3042\u308A\u307E\u305B\u3093\u3002"), rows.map(function (_ref63) {
-      var _ref64 = _slicedToArray(_ref63, 2),
-        o = _ref64[0],
-        n = _ref64[1];
+    }, "\u767B\u9332\u3055\u308C\u305F\u65E7\u540D\u306F\u3042\u308A\u307E\u305B\u3093\u3002"), rows.map(function (_ref65) {
+      var _ref66 = _slicedToArray(_ref65, 2),
+        o = _ref66[0],
+        n = _ref66[1];
       return /*#__PURE__*/React.createElement("div", {
         key: o,
         style: {
@@ -5808,10 +5903,10 @@ function App() {
       gap: "4px",
       paddingBottom: "10px"
     }
-  }, [["upcoming", "予定"], ["past", "鑑賞済"], ["runs", "演目"], ["calendar", "暦"], ["actor", "役者"], ["stats", "統計"]].map(function (_ref65) {
-    var _ref66 = _slicedToArray(_ref65, 2),
-      k = _ref66[0],
-      l = _ref66[1];
+  }, [["upcoming", "予定"], ["past", "鑑賞済"], ["runs", "演目"], ["calendar", "暦"], ["actor", "役者"], ["stats", "統計"]].map(function (_ref67) {
+    var _ref68 = _slicedToArray(_ref67, 2),
+      k = _ref68[0],
+      l = _ref68[1];
     return /*#__PURE__*/React.createElement("button", {
       key: k,
       onClick: function onClick() {
@@ -5863,10 +5958,10 @@ function App() {
       display: "flex",
       gap: "4px"
     }
-  }, [["list", "☰"], ["card", "⊞"]].map(function (_ref67) {
-    var _ref68 = _slicedToArray(_ref67, 2),
-      m = _ref68[0],
-      icon = _ref68[1];
+  }, [["list", "☰"], ["card", "⊞"]].map(function (_ref69) {
+    var _ref70 = _slicedToArray(_ref69, 2),
+      m = _ref70[0],
+      icon = _ref70[1];
     return /*#__PURE__*/React.createElement("button", {
       key: m,
       onClick: function onClick() {
@@ -5992,9 +6087,9 @@ function App() {
         color: "#b08838",
         margin: "0 0 8px"
       }
-    }, list.length, "\u4EF6 \u898B\u3064\u304B\u308A\u307E\u3057\u305F"), list.length === 0 ? empty("見つかりませんでした", "🔍") : years.map(function (_ref69) {
-      var y = _ref69.y,
-        items = _ref69.items;
+    }, list.length, "\u4EF6 \u898B\u3064\u304B\u308A\u307E\u3057\u305F"), list.length === 0 ? empty("見つかりませんでした", "🔍") : years.map(function (_ref71) {
+      var y = _ref71.y,
+        items = _ref71.items;
       return /*#__PURE__*/React.createElement("div", {
         key: y,
         style: {
@@ -6074,12 +6169,12 @@ function App() {
     };
   }).sort(function (a, b) {
     return b.cnt - a.cnt;
-  }).filter(function (_ref70) {
-    var name = _ref70.name;
+  }).filter(function (_ref72) {
+    var name = _ref72.name;
     return !actorSearch || name.includes(actorSearch);
-  }).map(function (_ref71) {
-    var name = _ref71.name,
-      cnt = _ref71.cnt;
+  }).map(function (_ref73) {
+    var name = _ref73.name,
+      cnt = _ref73.cnt;
     return /*#__PURE__*/React.createElement("button", {
       key: name,
       onClick: function onClick() {
@@ -6198,10 +6293,10 @@ function App() {
       }
     }, Object.entries(by).sort(function (a, b) {
       return b[1] - a[1];
-    }).map(function (_ref72) {
-      var _ref73 = _slicedToArray(_ref72, 2),
-        t = _ref73[0],
-        n = _ref73[1];
+    }).map(function (_ref74) {
+      var _ref75 = _slicedToArray(_ref74, 2),
+        t = _ref75[0],
+        n = _ref75[1];
       return /*#__PURE__*/React.createElement("span", {
         key: t,
         title: t,
@@ -6222,10 +6317,10 @@ function App() {
       gap: "4px",
       flexShrink: 0
     }
-  }, [["list", "☰"], ["card", "⊞"]].map(function (_ref74) {
-    var _ref75 = _slicedToArray(_ref74, 2),
-      m = _ref75[0],
-      icon = _ref75[1];
+  }, [["list", "☰"], ["card", "⊞"]].map(function (_ref76) {
+    var _ref77 = _slicedToArray(_ref76, 2),
+      m = _ref77[0],
+      icon = _ref77[1];
     return /*#__PURE__*/React.createElement("button", {
       key: m,
       onClick: function onClick() {
@@ -6494,10 +6589,10 @@ function App() {
         gap: "4px",
         marginBottom: "16px"
       }
-    }, [["title", "演目別"], ["year", "年別"], ["pair", "役の組合せ"]].map(function (_ref76) {
-      var _ref77 = _slicedToArray(_ref76, 2),
-        k = _ref77[0],
-        l = _ref77[1];
+    }, [["title", "演目別"], ["year", "年別"], ["pair", "役の組合せ"]].map(function (_ref78) {
+      var _ref79 = _slicedToArray(_ref78, 2),
+        k = _ref79[0],
+        l = _ref79[1];
       return /*#__PURE__*/React.createElement("button", {
         key: k,
         onClick: function onClick() {
@@ -6510,10 +6605,10 @@ function App() {
         display: "grid",
         gap: "4px"
       }
-    }, titleStats.map(function (_ref78) {
-      var _ref79 = _slicedToArray(_ref78, 2),
-        title = _ref79[0],
-        stat = _ref79[1];
+    }, titleStats.map(function (_ref80) {
+      var _ref81 = _slicedToArray(_ref80, 2),
+        title = _ref81[0],
+        stat = _ref81[1];
       var isOpen = openTitle === title;
       var list = isOpen ? pastOnly.filter(function (s) {
         return s.title === title;
@@ -6895,10 +6990,10 @@ function App() {
           by.__all.add(r);
         });
       });
-      return Object.fromEntries(Object.entries(by).map(function (_ref80) {
-        var _ref81 = _slicedToArray(_ref80, 2),
-          k = _ref81[0],
-          v = _ref81[1];
+      return Object.fromEntries(Object.entries(by).map(function (_ref82) {
+        var _ref83 = _slicedToArray(_ref82, 2),
+          k = _ref83[0],
+          v = _ref83[1];
         return [k, _toConsumableArray(v)];
       }));
     }(),
