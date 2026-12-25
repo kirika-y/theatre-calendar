@@ -38,6 +38,34 @@ function defaultShowEmoji(title) {
   const key = Object.keys(SHOW_EMOJI).find(k => title.includes(k) || k.includes(title));
   return key ? SHOW_EMOJI[key] : "🎭";
 }
+// 長い演目名の表示：「〜…〜」「―…」の副題を分け、語の途中で折り返さないようにする。
+// 折り返してよいのは「・」「〜」の前後と空白だけ（それでも入らない長い語は途中で折る）。
+function splitTitle(title) {
+  const t=String(title||"");
+  const m=/^(.{2,}?)\s*([〜～―].+)$/.exec(t);
+  return m?[m[1],m[2]]:[t,""];
+}
+const TITLE_WRAP={wordBreak:"keep-all",overflowWrap:"anywhere",lineBreak:"strict"};
+function TitleBreaks({ text }) {
+  // 区切り文字の前後で分ける（古いSafariでも動くよう、後読みの正規表現は使わない）
+  const parts=[]; let cur="";
+  for (const ch of String(text||"")) {
+    if (/[〜～―]/.test(ch) && cur) { parts.push(cur); cur=""; }
+    cur+=ch;
+    if (/[・･\s〜～―]/.test(ch)) { parts.push(cur); cur=""; }
+  }
+  if (cur) parts.push(cur);
+  return <>{parts.map((p,i)=><React.Fragment key={i}>{i>0&&<wbr/>}{p}</React.Fragment>)}</>;
+}
+// 演目名（副題は小さく）。block=true で副題を次の行に。
+function TitleText({ title, subSize="0.72em", block=false, subColor }) {
+  const [main,sub]=splitTitle(title);
+  return <>
+    <TitleBreaks text={main}/>
+    {sub&&<span style={{display:block?"block":"inline",fontSize:subSize,fontWeight:400,letterSpacing:"0.5px",marginLeft:block?0:"0.4em",marginTop:block?"1px":0,color:subColor,opacity:subColor?1:0.85}}><TitleBreaks text={sub}/></span>}
+  </>;
+}
+
 function getShowEmoji(title) {
   return TITLE_ICONS[title] || defaultShowEmoji(title||"");
 }
@@ -755,8 +783,8 @@ function ShowCard({ show, onEdit, onDelete, onActorClick, onDuplicate, onTitleCl
             <span style={{fontSize:"9px",padding:"1px 5px",flexShrink:0,
               background:et.bg,color:et.color,border:`1px solid ${et.border}`}}>{et.label}</span>
             {isToday&&<span style={{background:et.color,color:"#0d0900",fontSize:"8px",padding:"1px 5px",fontWeight:"700",flexShrink:0}}>TODAY</span>}
-            <span style={{fontSize:"14px",fontWeight:"700",color:isPast?"#d4b870":et.textColor,minWidth:0,
-              whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{getShowEmoji(show.title)} {show.title}</span>
+            <span style={{fontSize:"14px",fontWeight:"700",color:isPast?"#d4b870":et.textColor,minWidth:0,lineHeight:1.35,
+              display:"-webkit-box",WebkitLineClamp:2,WebkitBoxOrient:"vertical",overflow:"hidden",...TITLE_WRAP}}>{getShowEmoji(show.title)} <TitleText title={show.title} subSize="11px"/></span>
           </div>
           <div style={{fontSize:"12px",color:"#c0a050",marginTop:"2px",minWidth:0,
             whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>
@@ -785,7 +813,7 @@ function ShowCard({ show, onEdit, onDelete, onActorClick, onDuplicate, onTitleCl
             {show.genre&&!["ミュージカル","コンサート"].includes(show.genre)&&<span style={{fontSize:"9px",letterSpacing:"2px",color:"#b08838"}}>{show.genre}</span>}
             <h3 style={{margin:"2px 0 0",fontSize:"15px",fontWeight:"700",
               cursor:openDetail?"pointer":"default",
-              color:isPast?"#e8c870":"#f5e080",letterSpacing:"0.5px",lineHeight:1.3}}>{getShowEmoji(show.title)} {show.title}</h3>
+              color:isPast?"#e8c870":"#f5e080",letterSpacing:"0.5px",lineHeight:1.3,...TITLE_WRAP}}>{getShowEmoji(show.title)} <TitleText title={show.title} block subSize="12px"/></h3>
           </div>
 
         </div>
@@ -1059,7 +1087,7 @@ function RunCard({ run, today, onEdit, onAdd, onTitleClick }) {
     <div style={{padding:"12px 10px",borderBottom:"1px solid #2a2010",opacity:ended?0.8:1}}>
       <div style={{display:"flex",alignItems:"center",gap:"8px",flexWrap:"wrap"}}>
         <span style={{fontSize:"20px"}}>{getShowEmoji(run.title)}</span>
-        <span onClick={()=>onTitleClick&&onTitleClick(run.title)} style={{fontSize:"16px",fontWeight:"700",color:"#f0dc90",letterSpacing:"1px",cursor:"pointer"}}>{run.title}</span>
+        <span onClick={()=>onTitleClick&&onTitleClick(run.title)} style={{fontSize:"16px",fontWeight:"700",color:"#f0dc90",letterSpacing:"1px",cursor:"pointer",minWidth:0,...TITLE_WRAP}}><TitleText title={run.title} subSize="12px"/></span>
         <span style={{fontSize:"11px",color:st.color,border:`1px solid ${st.border}`,padding:"1px 8px",letterSpacing:"1px"}}>{st.label}</span>
       </div>
       {headline&&<div style={{fontSize:"17px",color:"#f5e080",fontWeight:"700",letterSpacing:"1px",margin:"4px 0 0 30px"}}>{headline}</div>}
@@ -1248,11 +1276,11 @@ function ShowDetail({ show, onClose, onEdit, onDuplicate }) {
             <button onClick={onClose} aria-label="閉じる" style={{width:"32px",height:"32px",
               borderRadius:"50%",background:"rgba(0,0,0,0.3)",border:`1px solid ${line}`,color:th.label,fontSize:"14px",cursor:"pointer"}}>✕</button>
           </div>
-          <div style={{fontSize:"11px",letterSpacing:"3px",color:th.accent,paddingRight:"80px"}}>
-            {show.date.replace(/-/g,".")}{wd&&` (${wd})`}{show.time&&<span style={{marginLeft:"10px"}}>{show.time}</span>}
+          <div style={{fontSize:"11px",letterSpacing:"3px",color:th.accent,paddingRight:onEdit?"120px":"44px",minHeight:"32px",display:"flex",alignItems:"center"}}>
+            <span>{show.date.replace(/-/g,".")}{wd&&` (${wd})`}{show.time&&<span style={{marginLeft:"10px"}}>{show.time}</span>}</span>
           </div>
-          <h2 style={{margin:"3px 0 0",fontSize:"18px",color:th.title,letterSpacing:"1px",lineHeight:1.35,overflowWrap:"anywhere",paddingRight:"76px"}}>
-            <span style={{marginRight:"8px"}}>{getShowEmoji(show.title)}</span>{show.title}
+          <h2 style={{margin:"2px 0 0",fontSize:splitTitle(show.title)[0].length>13?"16px":"18px",color:th.title,letterSpacing:"1px",lineHeight:1.35,...TITLE_WRAP}}>
+            <span style={{marginRight:"8px"}}>{getShowEmoji(show.title)}</span><TitleText title={show.title} block subSize="13px" subColor={th.label}/>
           </h2>
           {(venue||seat)&&<div style={{marginTop:"3px",display:"flex",flexWrap:"wrap",alignItems:"baseline",columnGap:"12px",rowGap:"1px",fontSize:"13px",lineHeight:1.5,minWidth:0}}>
             {venue&&<span style={{color:th.label}}>{venue}</span>}
@@ -1365,7 +1393,7 @@ function TitleDetail({ title, shows, today, onClose, onShowClick, onIconChange }
         <div style={{display:"flex",alignItems:"flex-start",gap:"10px"}}>
           <button onClick={()=>setEditIcon(v=>!v)} title="タップでアイコンを変更" aria-label="アイコンを変更"
             style={{fontSize:"24px",lineHeight:1.2,background:"none",border:"1px dashed #5a4520",cursor:"pointer",padding:"0 4px",flexShrink:0}}>{getShowEmoji(title)}</button>
-          <h2 style={{margin:0,flex:1,minWidth:0,fontSize:"19px",color:"#f0dc90",letterSpacing:"1px",lineHeight:1.3,overflowWrap:"anywhere"}}>{title}</h2>
+          <h2 style={{margin:0,flex:1,minWidth:0,fontSize:"19px",color:"#f0dc90",letterSpacing:"1px",lineHeight:1.3,...TITLE_WRAP}}><TitleText title={title} block subSize="13px"/></h2>
           <button onClick={onClose} style={{background:"none",border:"none",color:"#c09840",fontSize:"18px",cursor:"pointer",flexShrink:0}}>✕</button>
         </div>
         {editIcon&&<TitleIconEditor title={title} onDone={()=>{setEditIcon(false); onIconChange&&onIconChange();}}/>}
